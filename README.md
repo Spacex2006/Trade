@@ -48,6 +48,7 @@ Stop the bot with **Ctrl+C**.
 Keys live in **one file, `api_keys.txt`, in the project folder.** Git ignores it, so it is never uploaded.
 
 1. Copy `api_keys.example.txt` and rename the copy to **`api_keys.txt`**.
+   (Windows tip: if you don't see `.txt` at the end of file names, just name it `api_keys`; Windows keeps the hidden `.txt`. To check, run `python technical/config.py`: it should say `api_keys.txt found`.)
 2. Open it in Notepad / TextEdit, paste keys after the `=` signs, save. That's all: the code reads it automatically.
 
 How to get the keys (both free, email sign-up, no payment):
