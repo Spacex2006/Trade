@@ -1,0 +1,162 @@
+NVDA MARKET SANDBOX: SETUP AND WORKING GUIDE
+=============================================
+Written so a person OR an AI assistant can follow it step by step.
+Paper trading only. No step in this project uses real money.
+
+
+PART 1: ONE-TIME SETUP (about 10 minutes)
+------------------------------------------
+
+Step 1. Install Python 3.11 or newer
+  - Download from https://www.python.org/downloads/
+  - Windows: in the installer, tick "Add python.exe to PATH".
+  - Check:   python --version      (macOS/Linux may need: python3 --version)
+    Expected: Python 3.11.x or higher.
+
+Step 2. Install Git (to download updates and share work)
+  - https://git-scm.com/downloads   (macOS/Linux usually have it already)
+  - Check:   git --version
+
+Step 3. Download the project
+    git clone https://github.com/Spacex2006/Trade.git
+    cd Trade
+  (No Git? On the GitHub page: Code -> Download ZIP, unzip, open the folder.
+   You can't pull updates that way, so Git is better.)
+
+Step 4. Create the virtual environment and install packages
+  Run these inside the Trade folder:
+    python -m venv .venv
+  Activate it (do this EVERY time you open a new terminal):
+    Windows (cmd):         .venv\Scripts\activate
+    Windows (PowerShell):  .venv\Scripts\Activate.ps1
+    macOS / Linux:         source .venv/bin/activate
+  Your prompt now starts with (.venv). Then:
+    pip install -r requirements.txt
+
+Step 5. Create your private keys file
+  - Copy api_keys.example.txt and name the copy exactly:  api_keys.txt
+    (Windows with hidden extensions: name it just  api_keys )
+  - Open it in Notepad / TextEdit. Optional:
+      LOCAL_TIMEZONE=   your zone, e.g. Europe/Berlin
+                        (list: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
+      FINNHUB_API_KEY=  free at https://finnhub.io/register  (needed from Phase 4, news)
+      ALPACA_API_KEY= / ALPACA_SECRET_KEY=
+                        free at https://alpaca.markets -> choose the PAPER account
+                        -> API Keys -> Generate. Paper keys start with "PK".
+                        The code refuses real-money keys. Needed only later.
+  - api_keys.txt is in .gitignore: it is never uploaded. Never paste keys
+    anywhere else (chats, screenshots, issues, other files).
+
+Step 6. Check everything works
+    cd technical
+    python config.py               -> "Keys file: api_keys.txt found", 13 tickers
+    python -m utils.sessions       -> session table in ET / UTC / your local time
+    python -m pytest -q tests      -> all tests pass (46 at the time of writing)
+    cd ..
+    python run_analyser.py         -> market report opens in your browser
+    python run_bot.py --replay     -> paper bot replays the last session, prints a summary
+  If all of these work, setup is done.
+
+
+PART 2: DAILY USE
+------------------
+  1. Open a terminal in the Trade folder and activate .venv (Step 4).
+  2. Get the group's latest work:     git pull
+  3. If requirements.txt changed:     pip install -r requirements.txt
+  4. Run things:
+       python run_analyser.py              market report (add --help for options)
+       python run_bot.py                   paper bot on live prices
+       python run_bot.py --replay          replay the last session (any time)
+     Stop the bot: Ctrl+C, or create an empty file named STOP in technical/.
+  5. Before sharing changes: run the tests (Step 6), then
+       git add -A
+       git commit -m "Short description of what changed"
+       git push
+
+
+PART 3: HOW THE PROJECT IS STRUCTURED (follow this for all new work)
+---------------------------------------------------------------------
+
+  Trade/
+    README.md               overview for visitors
+    SETUP.txt               this file
+    api_keys.example.txt    key template (copy to api_keys.txt, never commit that)
+    requirements.txt        Python packages
+    run_analyser.py         one-click launcher for the market report
+    run_bot.py              one-click launcher for the paper bot
+    docs/                   SYLLABUS.md (week-by-week plan), PROJECT_BRIEF.md
+    learning/               concept notes: theory, formulas, traps, exercises, links
+    technical/              ALL Python code
+      config.py             every setting: tickers, paths, limits (no secrets)
+      utils/                time zones, 23/5 sessions, logging
+      data/                 getting data: provider interface, Yahoo, cache
+      analytics/            pure math: returns, volatility, indicators, correlation
+      analyser/             market report (charts + summary table)
+      bot/                  local paper bot (simulated broker ONLY)
+      tests/                pytest tests, one file per module
+      notebooks/            scratch experiments (never imported by code)
+      cache/ logs/ journal/ output/   generated files, not committed
+
+  Planned folders (create them when their phase starts):
+      technical/news/       Phase 4: headlines, sentiment, catalyst tags
+      technical/options/    Phase 5: options chains, Black-Scholes, Greeks, IV
+      technical/backtest/   Phase 6: historical backtester with costs
+
+  Where does new work go?
+    - Downloads data from the internet          -> technical/data/ (or news/)
+    - Calculates a number from data             -> technical/analytics/
+    - Draws a chart or builds the report        -> technical/analyser/
+    - Makes trading decisions                   -> technical/bot/
+    - A setting someone might want to change    -> technical/config.py
+    - An explanation of a concept               -> learning/
+    - A key or password                         -> api_keys.txt ONLY
+
+  Code rules
+    1. Small files: aim under ~200 lines. Split instead of growing.
+    2. Readable over clever. Type hints. Clear names.
+    3. Comments explain the FINANCE (why the formula exists), not just syntax.
+    4. Each module ends with:  if __name__ == "__main__":  a short demo.
+    5. Every new function that does math gets a pytest test with a value we
+       worked out by hand.
+    6. Timestamps are stored in UTC. Convert only for display.
+    7. Core statistics use regular-session bars only (utils/sessions.py).
+    8. Never invent data. If a download fails, log it and handle it.
+    9. Run modules from technical/ as:  python -m package.module
+   10. Every strategy is compared to buy-and-hold NVDA / QQQ, after costs.
+
+  Hard rules (never break)
+    - NO REAL MONEY. The bot uses SimulatedBroker only. Never add a brokerage
+      SDK to technical/bot/ (a test enforces this).
+    - Never commit api_keys.txt, keys, or passwords.
+    - This repo is public: no personal names, countries, cities or personal
+      emails in files or commit messages.
+    - Work happens in phases (docs/SYLLABUS.md). Finish and verify one phase
+      before starting the next.
+
+
+PART 4: NOTES FOR AI ASSISTANTS
+--------------------------------
+  - Read CLAUDE.md, this file, and docs/SYLLABUS.md before changing anything.
+  - Project venv: .venv/ (Linux/macOS: .venv/bin/python, Windows:
+    .venv\Scripts\python.exe). Run tests: cd technical && python -m pytest -q tests
+  - Follow PART 3 for file placement and rules. Keep the learning notes
+    (learning/) and code (technical/) separate.
+  - Before committing: tests pass, `git status` shows no api_keys.txt, no
+    generated files (cache/, output/, journal/, logs/), and no personal info.
+  - Stop at the end of each phase and wait for the group to verify.
+
+
+PART 5: TROUBLESHOOTING
+------------------------
+  "python not found"          Windows: reinstall with "Add to PATH" ticked,
+                              or use  py  instead of  python.
+  "No module named ..."       .venv is not activated (Step 4), or run
+                              pip install -r requirements.txt again.
+  PowerShell blocks activate  Run once: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  "api_keys.txt not found"    Check the exact name; see Step 5.
+  "not a PAPER key"           You pasted real-money Alpaca keys. Generate keys
+                              from the Paper account instead.
+  Report/bot shows no data    Internet issue or Yahoo rate limit: wait a few
+                              minutes and retry; add --refresh to the analyser.
+  Bot says market is closed   Normal outside 9:30-16:00 ET; it replays the
+                              last session instead.

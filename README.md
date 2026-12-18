@@ -20,6 +20,8 @@ Inside `technical/`:
 
 ## Setup (once, about 5 minutes)
 
+Full step-by-step guide (for people and AI assistants), project structure and rules: **[`SETUP.txt`](SETUP.txt)**. Quick version:
+
 1. **Install Python 3.11 or newer** from [python.org/downloads](https://www.python.org/downloads/). On Windows, tick **"Add python.exe to PATH"** in the installer.
 2. **Get the project:** on the GitHub page click **Code → Download ZIP** and unzip it (or `git clone` it).
 3. **Open a terminal in the project folder** (Windows: open the folder, type `cmd` in the address bar, press Enter) and run:
