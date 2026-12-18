@@ -1,0 +1,22 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Generated data (re-download instead of committing)
+cache/**
+!cache/.gitkeep
+logs/*.log
+journal/*
+!journal/.gitkeep
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

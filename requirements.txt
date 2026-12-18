@@ -1,0 +1,32 @@
+# Python 3.11+ required. Install with:  pip install -r requirements.txt
+# Lower bounds only: pin exact versions later with `pip freeze > requirements.lock`.
+
+# --- Core numerics & stats ---
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11            # optimizers (Brent's method for implied vol), normal CDF
+statsmodels>=0.14      # ADF test, cointegration, OLS for beta and event studies
+
+# --- Storage ---
+pyarrow>=15.0          # Parquet engine for the local price/news cache
+
+# --- Data sources (free tiers only) ---
+yfinance>=0.2.40       # unofficial Yahoo wrapper: research only, NOT for live execution
+finnhub-python>=2.4    # optional: free key, ~60 calls/minute
+feedparser>=6.0        # RSS news fallback, no key needed
+requests>=2.31
+
+# --- Paper trading (Phase 6) ---
+alpaca-py>=0.30        # Alpaca SDK; config.py forces the paper endpoint
+
+# --- Sentiment (Phase 4): lightweight baseline before any transformer model ---
+vaderSentiment>=3.3
+
+# --- Visualization & dashboard ---
+plotly>=5.20
+dash>=2.17             # Phase 6 monitoring dashboard (built on plotly)
+
+# --- Config & testing ---
+python-dotenv>=1.0
+tzdata>=2024.1         # timezone database; needed on Windows for zoneinfo
+pytest>=8.0
