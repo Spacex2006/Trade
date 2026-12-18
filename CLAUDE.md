@@ -1,10 +1,19 @@
 # Project: NVDA Market Intelligence & Paper-Trading Sandbox
-The full brief (mentor role, universe, data stack, 6-phase curriculum, code-quality and teaching rules) is in `docs/PROJECT_BRIEF.md`. Read it at the start of every session and follow it. Key rules:
-- Teach first, every phase: intuition with an NVDA example → formulas → common trap → 2–3 sanity-check exercises, then code.
-- One phase at a time. Stop at the end of a phase and wait for "Next: Phase X".
-- Paper trading only (Alpaca paper endpoint). Never fabricate prices or news. Every signal is compared against buy-and-hold NVDA/QQQ, after costs, out of sample.
-- Python 3.11+, files under ~250 lines, type hints, each module has a runnable `__main__` demo, timestamps kept in UTC.
-- Progress is tracked in `docs/SYLLABUS.md`. The group learns and builds every phase together (no per-person roles); never put team members' names in repo files.
+Original brief: `docs/PROJECT_BRIEF.md` (curriculum, data stack, quality rules). The layout below supersedes its file paths.
+
+## Layout
+- `learning/` — concise concept notes (intuition with an NVDA example, formulas, traps, exercises, verified free links). Teaching lives here, separate from code.
+- `technical/` — all Python; run modules from inside it as `python -m <pkg>`. Packages: `data/` (provider interface + yfinance + Parquet cache), `analytics/`, `analyser/` (visual market report; news analysis = next phase), `bot/` (local paper bot), `utils/`, `tests/`. `config.py` holds settings.
+- Root launchers `run_analyser.py`, `run_bot.py` for non-technical users. Project venv: `.venv/` (`.venv/bin/python`).
+- API keys: only in root `api_keys.txt` (gitignored; template `api_keys.example.txt`), read by `technical/config.py`.
+
+## Rules
+- NO REAL MONEY: the bot uses `SimulatedBroker` only; never add a broker SDK to `technical/bot/`. Alpaca, if ever used, is paper-only (URL is a constant; keys must start with `PK`).
+- Never fabricate prices or news. Compare every strategy to buy-and-hold NVDA/QQQ after costs, out of sample.
+- Python 3.11+, small files (~200 lines), type hints, docstrings explain the finance, `__main__` demos, UTC timestamps.
+- The repo is public: no personal names, countries, locations, or personal emails in files or commits (commit email is the GitHub no-reply address).
+- The group learns and builds everything together; no per-person roles.
+- Work in phases and stop at the end of each for the group's go-ahead.
 
 # Orchestration & Delegation Rules
 - **How to call agy:** the `agy-bridge` MCP server needs Node.js; until it connects, call agy from Bash:

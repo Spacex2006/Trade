@@ -1,7 +1,10 @@
-# Secrets
+# ---- Secrets: NEVER commit these ----
+api_keys.txt
+*.env
 .env
+.agy-allow.json
 
-# Python
+# ---- Python ----
 __pycache__/
 *.py[cod]
 .venv/
@@ -9,17 +12,18 @@ venv/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Generated data (re-download instead of committing)
-cache/**
-!cache/.gitkeep
-logs/*.log
-journal/*
-!journal/.gitkeep
+# ---- Generated data (re-created by the code) ----
+technical/cache/**
+!technical/cache/.gitkeep
+technical/logs/*
+!technical/logs/.gitkeep
+technical/journal/*
+!technical/journal/.gitkeep
+technical/output/*
+!technical/output/.gitkeep
 
-# OS / editors
+# ---- OS / editors ----
 .DS_Store
+Thumbs.db
 .vscode/
 .idea/
-
-# Local agy permission allowlist
-.agy-allow.json

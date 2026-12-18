@@ -3,51 +3,63 @@
 > [!WARNING]
 > **This is a fully AI-generated repository.** All code, documentation and explanations here were written by AI coding assistants under our direction, as part of a learning project. It may contain bugs, wrong formulas or flawed financial reasoning. Check everything yourself before relying on it. It is for education and paper trading only: not financial advice, and not meant for real money.
 
-A one-semester learning project: data, statistics, news and options math around NVIDIA and its ecosystem, ending in a **paper-trading-only** bot. Not financial advice, and not a money printer: every signal is judged against buy-and-hold NVDA/QQQ, after costs, out of sample.
+A study-group project for learning how markets work, using NVIDIA (NVDA) and its ecosystem (suppliers, rivals, big customers) as the case study. **No real money is used anywhere:** the bot trades a simulated account that only exists on your computer.
 
-See `docs/SYLLABUS.md` for the shared week-by-week plan, and `docs/PROJECT_BRIEF.md` for the full brief.
+## What's inside
 
-## Setup (Python 3.11+)
+| Folder | What it is | Start here |
+|---|---|---|
+| [`learning/`](learning/) | Short concept notes (returns, volatility, indicators, correlation, news, options, backtesting, bots), each with formulas, common traps, exercises and free reading links | [`learning/README.md`](learning/README.md) |
+| [`technical/`](technical/) | All the Python code, split into small readable files | see below |
+| `docs/` | Project brief and week-by-week plan | [`docs/SYLLABUS.md`](docs/SYLLABUS.md) |
+
+Inside `technical/`:
+- **`analyser/`** — the **market analyser**: downloads prices for NVDA and related stocks and builds an interactive chart report in your browser (price, momentum, volatility, correlations, drawdowns). News analysis comes in the next phase.
+- **`bot/`** — the **local paper bot**: watches near-live NVDA prices, runs a simple example strategy, and trades a *simulated* account. It never connects to a brokerage. See [`technical/bot/README.md`](technical/bot/README.md) to write your own strategy.
+- `data/` (price download + cache), `analytics/` (returns, indicators, correlation), `utils/` (time zones, logging), `tests/`.
+
+## Setup (once, about 5 minutes)
+
+1. **Install Python 3.11 or newer** from [python.org/downloads](https://www.python.org/downloads/). On Windows, tick **"Add python.exe to PATH"** in the installer.
+2. **Get the project:** on the GitHub page click **Code → Download ZIP** and unzip it (or `git clone` it).
+3. **Open a terminal in the project folder** (Windows: open the folder, type `cmd` in the address bar, press Enter) and run:
+
+   ```bash
+   python -m venv .venv
+   # Windows:        .venv\Scripts\activate
+   # macOS / Linux:  source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+   Next time, you only need the `activate` line.
+
+## Run it
 
 ```bash
-# Linux / macOS
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env          # then fill in keys (optional until Phase 4/6)
+python run_analyser.py          # builds the market report and opens it in your browser
+python run_bot.py               # paper bot on live prices (replays the last session if the market is closed)
+python run_bot.py --replay      # always replay the last session (good for demos)
+python run_bot.py --help        # all options
 ```
 
-```powershell
-# Windows (PowerShell)
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
-```
+Stop the bot with **Ctrl+C**.
 
-Or with `uv`: `uv venv && uv pip install -r requirements.txt`.
+## API keys (optional — everything above works without any)
 
-## Check it works
+Keys live in **one file, `api_keys.txt`, in the project folder.** Git ignores it, so it is never uploaded.
 
-```bash
-python config.py                 # settings, keys present/missing, risk limits
-python -m utils.timeutils        # now in UTC/ET/local time, next US open
-python -m utils.logging_setup    # writes logs/sandbox.log
-```
+1. Copy `api_keys.example.txt` and rename the copy to **`api_keys.txt`**.
+2. Open it in Notepad / TextEdit, paste keys after the `=` signs, save. That's all: the code reads it automatically.
 
-Run modules from the project root with `python -m package.module` so imports resolve.
+How to get the keys (both free, email sign-up, no payment):
 
-## Layout
+| Key | Used for | How to get it |
+|---|---|---|
+| `FINNHUB_API_KEY` | News headlines (next phase) | Sign up at [finnhub.io/register](https://finnhub.io/register) → your key is shown on the dashboard. Free tier: ~60 requests per minute. |
+| `ALPACA_API_KEY` + `ALPACA_SECRET_KEY` | Optional extra live-data source (later) | Sign up at [alpaca.markets](https://alpaca.markets) → make sure the **Paper** account is selected → **API Keys → Generate**. The secret is shown only once. Paper keys start with `PK`; the code **refuses** real-money keys. |
 
-```
-config.py            settings, universe, paths, risk limits (keys come from .env)
-data/                providers and fetchers: prices, news, options      (Phases 1, 4, 5)
-analytics/           returns/vol, momentum, correlations, Black-Scholes (Phases 1, 2, 3, 5)
-sentiment/           headline scoring and keyword tags                   (Phase 4)
-sim/                 backtester and Alpaca paper broker                  (Phase 6)
-dashboard/           monitoring dashboard                                (Phase 6)
-utils/               time zones, logging
-tests/               pytest checks against hand-computed values
-notebooks/           scratch exploration (never imported by modules)
-cache/ logs/ journal/  generated, gitignored
-```
+**Key safety rules:** never paste keys into chat, screenshots, issues, or any file other than `api_keys.txt`. If a key leaks, delete it on the provider's website and generate a new one.
+
+## Ground rules
+- Paper trading only. The bot has no code path to a real brokerage, and a test checks that stays true.
+- Every strategy is compared against simply buying and holding NVDA / QQQ, after trading costs.
+- Timestamps are stored in UTC; your local time zone is optional (`LOCAL_TIMEZONE` in `api_keys.txt`).

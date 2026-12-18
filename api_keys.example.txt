@@ -1,0 +1,31 @@
+# =====================================================================
+#  API KEYS FILE  —  how to use (no coding needed):
+#
+#  1. Make a copy of this file in the same folder.
+#  2. Rename the copy to exactly:   api_keys.txt
+#  3. Open api_keys.txt in Notepad / TextEdit and paste your keys
+#     after the "=" signs. No spaces, no quotes.
+#  4. Save. Done. Python reads it automatically.
+#
+#  api_keys.txt is listed in .gitignore, so git will NEVER upload it.
+#  Never paste your keys into this example file, a chat, or a screenshot.
+#
+#  Every key is OPTIONAL. The market analyser and the paper bot work
+#  with no keys at all (they use free Yahoo Finance data).
+# =====================================================================
+
+# --- Finnhub: news headlines (used by the news analyser, coming later) ---
+# Free sign-up: https://finnhub.io/register  -> copy the key from the dashboard
+FINNHUB_API_KEY=
+
+# --- Alpaca PAPER account: optional live data feed (later) ---
+# Sign up at https://alpaca.markets , open the PAPER account dashboard,
+# then "API Keys" -> Generate. Paper keys start with "PK".
+# Keys from a live (real-money) account start with "AK" and are REFUSED.
+ALPACA_API_KEY=
+ALPACA_SECRET_KEY=
+
+# --- Optional setting: your time zone, so times are shown in your clock ---
+# Name from this list: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+# Example: Europe/Berlin   (leave empty to use your computer's time zone)
+LOCAL_TIMEZONE=

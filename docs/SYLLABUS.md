@@ -16,28 +16,32 @@ Each phase still covers three angles, and we do all three together every time:
 2. **Math:** are the formulas right? Check them with a `pytest` test against a value we worked out by hand.
 3. **Reality check:** does it survive trading costs and beat buy-and-hold NVDA/QQQ out of sample?
 
+## Two tracks, done together
+- **Learning track** (`learning/`): read the note for the week, skim its links, answer "Try this together" as a group.
+- **Building track** (`technical/`): extend the code for the same topic. The prototypes already work, so each week is about understanding them, testing them, and adding something of our own.
+
 ## Weekly plan
 
-| Wk | Phase | Concepts | Deliverable | Done |
-|---|---|---|---|---|
-| 1 | 0 | Market hours in UTC/ET/local time, what a bar is, bid/ask, why paper ≠ real fills | Repo runs; `python config.py` and `python -m utils.timeutils` work on everyone's laptop; keys in `.env` | [ ] |
-| 2 | 1 | OHLCV, adjusted prices, simple vs log returns | `data/base_provider.py`, `data/prices.py` caching all 13 tickers (incl. ^VIX) to Parquet | [ ] |
-| 3 | 1 | Variance, rolling std, √252 annualization, Parkinson vol, skew, kurtosis, fat tails | `analytics/returns.py`; histogram of NVDA returns vs a normal curve | [ ] |
-| 4 | 2 | SMA/EMA, ROC, RSI, MACD from scratch | `analytics/momentum.py` with tests | [ ] |
-| 5 | 2 | Rolling VWAP, z-score mean reversion, trend vs chop regimes | Plotly regime chart; first naive signal vs buy-and-hold (expect it to lose) | [ ] |
-| 6 | 3 | Pearson vs Spearman, rolling correlation, beta to QQQ/SPY | `analytics/correlations.py`; heatmap of the 12 tradable tickers | [ ] |
-| 7 | 3 | Correlation in selloffs, lagged cross-correlation, ADF, cointegration | Lead-lag test: does TSM/AVGO lead NVDA? Write up the (likely null) result | [ ] |
-| 8 | 4 | News timestamps, dedup, look-ahead bias | `data/news.py` with a news cache aligned to the next bar | [ ] |
-| 9 | 4 | VADER sentiment, keyword tags, abnormal returns, event windows t−1…t+3 | `sentiment/scorer.py`; event study around an NVDA earnings date | [ ] |
-| 10 | 5 | Option basics, Black-Scholes, put-call parity | `data/options.py`, BS pricer matching a textbook example | [ ] |
-| 11 | 5 | Greeks, implied vol (Newton/Brent), smile/skew, IV crush, theta | IV smile plot of a live NVDA chain; P/C ratios | [ ] |
-| 12 | 6 | Backtest design, costs/slippage, Sharpe, Sortino, max drawdown, walk-forward | `sim/backtester.py` with a train/test split | [ ] |
-| 13 | 6 | Risk limits, kill-switch, reconciliation, journaling | `sim/paper_broker.py` on Alpaca paper; `dashboard/app.py` | [ ] |
-| 14 | 6 | Forward paper test, honest evaluation | 1-week live paper run + final report: what worked, what didn't, why | [ ] |
+| Wk | Learn (`learning/`) | Build (`technical/`) | Done |
+|---|---|---|---|
+| 1 | 01 Markets basics | Setup; run `run_analyser.py` and `run_bot.py --replay` on everyone's laptop; `api_keys.txt` made | [ ] |
+| 2 | 02 Returns & volatility | Read `data/` and `analytics/returns.py`; add a new stat to the summary table | [ ] |
+| 3 | 02 (fat tails, drawdown) | Histogram of NVDA returns vs a normal curve in the report | [ ] |
+| 4 | 03 Indicators & regimes | Read `analytics/indicators.py`; add one indicator to the analyser | [ ] |
+| 5 | 03 (regimes) | Write our first own bot strategy in `bot/strategy.py`; compare it to buy-and-hold in replay | [ ] |
+| 6 | 04 Correlation & beta | Read `analytics/correlation.py`; rolling correlation chart NVDA vs TSM/AMD | [ ] |
+| 7 | 04 (lead-lag, cointegration) | Lead-lag test: does TSM/AVGO lead NVDA? Write up the (likely null) result | [ ] |
+| 8 | 05 News & event studies | **Analyser phase 2:** `technical/news/` fetching and deduplicating headlines (Finnhub key) | [ ] |
+| 9 | 05 (event studies) | Sentiment scoring + news panel in the report; event study around an NVDA earnings date | [ ] |
+| 10 | 06 Options & Greeks | `technical/options/`: Black-Scholes pricer checked against a textbook example | [ ] |
+| 11 | 06 (implied vol) | Implied-volatility smile of a live NVDA chain in the report; IV crush around earnings | [ ] |
+| 12 | 07 Backtesting & risk | `technical/backtest/`: historical backtest of our strategy with costs and a train/test split | [ ] |
+| 13 | 08 Trading bots | Harden the paper bot: better risk rules, journal analysis, live dashboard | [ ] |
+| 14 | Review all notes | One-week live paper run + final report: what worked, what didn't, why | [ ] |
 
 **Timing tip:** NVDA usually reports earnings in late February, May, August and November. Check the date and try to have Phase 4–5 tools ready to record a live event study and IV crush.
 
 ## Weekly rhythm (all sessions together)
 - **Session 1 — Concepts:** teach-first notes, formulas on paper, sanity-check questions answered *before* opening the code.
-- **Session 2 — Build:** mob-program the module with a rotating keyboard; write the hand-checked test first where possible.
+- **Session 2 — Build:** mob-program this week's code with a rotating keyboard; write the hand-checked test first where possible.
 - **Session 3 — Review:** run the `__main__` demo, do an "explain it back" round, write the shared journal entry, tick the box above.
