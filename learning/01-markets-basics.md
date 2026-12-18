@@ -17,6 +17,19 @@ Before measuring NVDA's returns or building a paper bot, you have to know what a
 - **Adjusted prices:** Historical bars are retroactively scaled for splits (and, in total-return series, dividends) so returns reflect actual shareholder value rather than mechanical share-count changes.
 - **Why paper-trading fills are optimistic:** Simulators often fill at the last trade or midpoint with zero latency, infinite liquidity, and no market impact. In real markets you pay the spread, move thin books, and miss limit fills when price touches your level without clearing the queue ahead of you.
 
+## 23/5 trading sessions (since December 2026)
+Nasdaq and NYSE Arca now trade from Sunday 21:00 ET to Friday 20:00 ET, pausing 20:00–21:00 ET Monday to Thursday. Every bar gets a session label:
+
+| Session | ET | What it's like |
+|---|---|---|
+| `overnight` | 21:00–04:00 (ATS venues from 20:00) | Very thin volume, wide spreads, limit orders only, ±20% price band |
+| `pre_market` | 04:00–09:30 | Reacts to overnight news; still thin |
+| `regular` | 09:30–16:00 | Official open and close, most of the volume: **our core statistics use only these bars** |
+| `after_hours` | 16:00–20:00 | Earnings are often released here, so big jumps can happen |
+
+- **Trade date:** evening overnight trading counts toward the *next* day (Sunday 22:00 ET is part of Monday).
+- **Your local time:** these windows move by one hour when US clocks change, unless your country changes clocks on the same dates. Run `python -m utils.sessions` in `technical/` to see them in your time zone.
+
 ## Key formulas
 
 - **Bid-ask spread and relative spread:**
@@ -54,5 +67,5 @@ Before measuring NVDA's returns or building a paper bot, you have to know what a
 - [yfinance documentation](https://ranaroussi.github.io/yfinance/) — Reference for auto-adjustment flags and historical bar intervals.
 
 ## In our code
-
+Sessions and trade dates: `technical/utils/sessions.py`. 
 Data ingestion and market-hours checks feed into `technical/analyser/` (market analyser) and `technical/bot/` (paper bot).

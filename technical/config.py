@@ -57,7 +57,9 @@ JOURNAL_DIR: Path = TECH_DIR / "journal"
 OUTPUT_DIR: Path = TECH_DIR / "output"
 
 # --------------------------------------------------------------------------
-# Universe: NVDA plus the companies whose fortunes are tied to it.
+# Universe (LOCKED): NVDA and its dependency graph.
+# NVDA is the core target: high volatility, deep options liquidity, constant
+# catalysts, and the cleanest supplier -> NVDA -> customer chain in big caps.
 # --------------------------------------------------------------------------
 CORE: list[str] = ["NVDA"]
 SUPPLY_CHAIN: list[str] = ["TSM", "ASML", "AVGO", "AMD", "MU"]
@@ -67,6 +69,51 @@ BENCHMARKS: list[str] = ["QQQ", "SPY", "^VIX"]
 
 UNIVERSE: list[str] = CORE + SUPPLY_CHAIN + HYPERSCALERS + BENCHMARKS
 TRADABLE: list[str] = [t for t in UNIVERSE if not t.startswith("^")]
+
+# Each ticker's role relative to NVDA: the edges of our dependency graph.
+# Phase 3 tests whether these economic links show up in return data.
+TICKER_ROLES: dict[str, str] = {
+    "NVDA": "core target: AI GPUs and data-center systems",
+    "TSM": "supplier: foundry / wafer manufacturing bottleneck",
+    "ASML": "supplier (2nd tier): EUV lithography machines for TSM",
+    "AVGO": "rival + partner: custom AI ASICs, data-center networking",
+    "AMD": "rival: competing data-center GPUs",
+    "MU": "supplier: HBM memory stacked next to the GPU",
+    "MSFT": "customer: hyperscaler, AI capex driver",
+    "AMZN": "customer: hyperscaler, AI capex driver",
+    "GOOGL": "customer: hyperscaler, AI capex driver (also builds own TPUs)",
+    "META": "customer: hyperscaler, AI capex driver",
+    "QQQ": "benchmark: Nasdaq-100 (NVDA is a large weight)",
+    "SPY": "benchmark: S&P 500, broad market",
+    "^VIX": "risk gauge: implied 30-day S&P 500 volatility",
+}
+
+# News / catalyst categories tagged in Phase 4. Lower-case keyword phrases;
+# a headline can match several categories. Simple and transparent on purpose:
+# we will measure how often these tags are wrong before trusting them.
+CATALYST_KEYWORDS: dict[str, list[str]] = {
+    "earnings_guidance": [
+        "earnings", "quarterly results", "revenue", "guidance", "outlook",
+        "forecast", "eps", "beats estimates", "misses estimates", "margin",
+    ],
+    "export_rules_tariffs": [
+        "export control", "export restriction", "export ban", "export license",
+        "entity list", "commerce department", "bis", "tariff", "china",
+        "h20", "chip ban", "sanction",
+    ],
+    "hyperscaler_capex": [
+        "capex", "capital expenditure", "data center spending",
+        "ai spending", "ai infrastructure", "data center build",
+    ],
+    "rival_launches": [
+        "mi300", "mi350", "mi400", "instinct", "tpu", "trainium",
+        "inferentia", "custom asic", "custom chip", "new gpu", "launches chip",
+    ],
+    "supply_bottlenecks": [
+        "cowos", "advanced packaging", "hbm", "wafer", "capacity",
+        "shortage", "supply constraint", "lead time", "yield",
+    ],
+}
 
 # --------------------------------------------------------------------------
 # Market conventions
@@ -90,9 +137,26 @@ LOCAL_TIMEZONE: str = _setting("LOCAL_TIMEZONE")
 FINNHUB_API_KEY: str = _setting("FINNHUB_API_KEY")
 FINNHUB_CALLS_PER_MINUTE: int = 55  # stay below the free tier's ~60/min
 
+# Finnhub free tier limits. Free tier has NO historical price candles:
+# prices come from yfinance (history) or Alpaca (live / overnight bars).
+FINNHUB_CALLS_PER_SECOND: int = 25  # hard cap is 30/sec
+FINNHUB_NEWS_LOOKBACK_DAYS: int = 365
+FINNHUB_MAX_WS_SYMBOLS: int = 50
+
 # REAL-MONEY SAFETY: the paper URL is a constant, not a setting, so no file
 # or variable can point this project at a live brokerage account.
 ALPACA_PAPER_URL: str = "https://paper-api.alpaca.markets"
+# Alpaca market-data feeds. Keep exchange vs ATS overnight data labelled:
+#   iex       free real-time feed during regular/extended hours (one venue)
+#   overnight indicative real-time overnight quotes; NOT for historical calls
+#   boats     Blue Ocean ATS: historical overnight bars (needs a PAID
+#             Alpaca data plan; free accounts cannot fetch it)
+# Overnight eligibility is checked per symbol at runtime, never hard-coded:
+# the Assets API lists "overnight_tradable" / "has_options_extended_hours"
+# inside each asset's `attributes` list (refresh near 19:55 ET).
+ALPACA_FEED_DEFAULT: str = "iex"
+ALPACA_FEED_OVERNIGHT_LIVE: str = "overnight"
+ALPACA_FEED_OVERNIGHT_HISTORY: str = "boats"
 
 
 @dataclass(frozen=True)
@@ -134,6 +198,17 @@ RISK = RiskLimits(
     max_position_usd=10_000.0,
     max_daily_loss_usd=1_000.0,
 )
+
+# --------------------------------------------------------------------------
+# 23/5 US trading sessions (logic lives in utils/sessions.py)
+# --------------------------------------------------------------------------
+# Core statistics (returns, volatility, indicators, correlations, first
+# backtests) use ONLY regular-session bars. Overnight and extended-hours bars
+# are thin, wide-spread and noisy; they form a separate research layer.
+CORE_STATS_SESSIONS: tuple[str, ...] = ("regular",)
+# Overnight orders: limit only, within a static band: 20% below the lower
+# and 20% above the higher of (official close, 19:30 ET last sale).
+OVERNIGHT_PRICE_BAND_PCT: float = 0.20
 
 # Paper fills are optimistic; charge a cost so a strategy must earn it back.
 SLIPPAGE_BPS: float = 5.0  # 5 basis points = 0.05% per side

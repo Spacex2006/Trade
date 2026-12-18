@@ -14,11 +14,14 @@
 #  with no keys at all (they use free Yahoo Finance data).
 # =====================================================================
 
-# --- Finnhub: news headlines (used by the news analyser, coming later) ---
+# --- Finnhub: news, earnings calendar, filings, live quotes (Phase 4+) ---
 # Free sign-up: https://finnhub.io/register  -> copy the key from the dashboard
+# Free tier: 60 calls/minute. It has NO historical price candles (we use
+# Yahoo Finance for those), so the analyser works without this key.
 FINNHUB_API_KEY=
 
-# --- Alpaca PAPER account: optional live data feed (later) ---
+# --- Alpaca PAPER account: live IEX data + overnight (23/5) data feeds ---
+# Needed only for overnight/extended-hours research and Phase 6.
 # Sign up at https://alpaca.markets , open the PAPER account dashboard,
 # then "API Keys" -> Generate. Paper keys start with "PK".
 # Keys from a live (real-money) account start with "AK" and are REFUSED.

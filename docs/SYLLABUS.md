@@ -30,16 +30,25 @@ Each phase still covers three angles, and we do all three together every time:
 | 4 | 03 Indicators & regimes | Read `analytics/indicators.py`; add one indicator to the analyser | [ ] |
 | 5 | 03 (regimes) | Write our first own bot strategy in `bot/strategy.py`; compare it to buy-and-hold in replay | [ ] |
 | 6 | 04 Correlation & beta | Read `analytics/correlation.py`; rolling correlation chart NVDA vs TSM/AMD | [ ] |
-| 7 | 04 (lead-lag, cointegration) | Lead-lag test: does TSM/AVGO lead NVDA? Write up the (likely null) result | [ ] |
+| 7 | 04 (lead-lag, cointegration) | Lead-lag test: does TSM/AVGO lead NVDA? Write up the (likely null) result. Research layer: does overnight NVDA react to Asian chip stocks before the US open? | [ ] |
 | 8 | 05 News & event studies | **Analyser phase 2:** `technical/news/` fetching and deduplicating headlines (Finnhub key) | [ ] |
-| 9 | 05 (event studies) | Sentiment scoring + news panel in the report; event study around an NVDA earnings date | [ ] |
+| 9 | 05 (event studies) | Sentiment scoring + catalyst tags + news panel in the report; event study around an NVDA earnings date, with news aligned to trade dates | [ ] |
 | 10 | 06 Options & Greeks | `technical/options/`: Black-Scholes pricer checked against a textbook example | [ ] |
 | 11 | 06 (implied vol) | Implied-volatility smile of a live NVDA chain in the report; IV crush around earnings | [ ] |
 | 12 | 07 Backtesting & risk | `technical/backtest/`: historical backtest of our strategy with costs and a train/test split | [ ] |
-| 13 | 08 Trading bots | Harden the paper bot: better risk rules, journal analysis, live dashboard | [ ] |
+| 13 | 08 Trading bots | Harden the paper bot: session-aware rules (overnight = limit only, ±20% band), journal analysis, live dashboard | [ ] |
 | 14 | Review all notes | One-week live paper run + final report: what worked, what didn't, why | [ ] |
 
 **Timing tip:** NVDA usually reports earnings in late February, May, August and November. Check the date and try to have Phase 4–5 tools ready to record a live event study and IV crush.
+
+## Locked project rules (apply to every phase)
+- **Universe:** NVDA; supply chain and rivals TSM, ASML, AVGO, AMD, MU; customers MSFT, AMZN, GOOGL, META; benchmarks QQQ, SPY, ^VIX (`technical/config.py`).
+- **23/5 sessions:** every bar is tagged `overnight`, `pre_market`, `regular` or `after_hours` (`technical/utils/sessions.py`). Core statistics, indicators, correlations and first backtests use **regular-session bars only**. Overnight and extended hours are a separate research layer (Weeks 7, 9 and 13).
+- **Trade dates:** evening overnight trading counts toward the **next** trading day (Sunday night is Monday). Use `trade_date()` for event alignment and daily P&L.
+- **Data split:** Yahoo Finance for price history and options chains; Finnhub for news, earnings calendar and filings; Alpaca paper for live and overnight data.
+
+## Pacing: balanced
+Phases stay in strict order and each ends with a milestone we verify together. Timing is flexible: shift a week around exams rather than skipping a phase, and take a tangent whenever the math or market intuition needs more time. The 14 weeks are a target, not a deadline.
 
 ## Weekly rhythm (all sessions together)
 - **Session 1 — Concepts:** teach-first notes, formulas on paper, sanity-check questions answered *before* opening the code.
