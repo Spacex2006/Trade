@@ -20,3 +20,6 @@ journal/*
 .DS_Store
 .vscode/
 .idea/
+
+# Local agy permission allowlist
+.agy-allow.json

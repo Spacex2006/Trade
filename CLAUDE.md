@@ -7,6 +7,9 @@ The full brief (mentor role, universe, data stack, 6-phase curriculum, code-qual
 - Progress is tracked in `docs/SYLLABUS.md`. The group learns and builds every phase together (no per-person roles); never put team members' names in repo files.
 
 # Orchestration & Delegation Rules
-- **Primary Executor:** Always delegate heavy coding, multi-file refactoring, deep codebase analysis, shell execution, and web/docs lookups to `agy` using the `agy-bridge` MCP tools (`delegate`, `web_lookup`, `follow_up`).
-- **Your Role:** Act strictly as a lightweight planner and orchestrator. Break user requests into clear prompts, pass them to `agy`, and summarize the results.
-- **Session Continuity:** Whenever `agy` returns a `session_id`, use `follow_up` for subsequent edits or questions on that task so `agy` retains full context without re-reading files.
+- **How to call agy:** the `agy-bridge` MCP server needs Node.js; until it connects, call agy from Bash:
+  `agy -p "<task>" --settings .agy-allow.json --print-timeout 600s` (run from the project root).
+  `.agy-allow.json` (gitignored) allows only `ls cat wc find python python3 pytest pip`. Never use `--dangerously-skip-permissions`.
+- **Delegate to agy:** large code drafts (whole modules, test files), bulk edits, and web/docs lookups.
+- **Do yourself:** small edits, teaching notes, reviewing every file agy writes (correctness, finance explanations, ~250-line limit, no personal info), and all git commits/pushes.
+- **Session continuity:** use `agy -c` (continue last conversation) or `-r <id>` for follow-ups on the same task, so agy keeps its context.
