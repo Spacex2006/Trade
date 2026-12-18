@@ -1,5 +1,8 @@
 # NVDA Market Intelligence & Paper-Trading Sandbox
 
+> [!WARNING]
+> **This is a fully AI-generated repository.** All code, documentation and explanations here were written by AI coding assistants under our direction, as part of a learning project. It may contain bugs, wrong formulas or flawed financial reasoning. Check everything yourself before relying on it. It is for education and paper trading only: not financial advice, and not meant for real money.
+
 A one-semester learning project: data, statistics, news and options math around NVIDIA and its ecosystem, ending in a **paper-trading-only** bot. Not financial advice, and not a money printer: every signal is judged against buy-and-hold NVDA/QQQ, after costs, out of sample.
 
 See `docs/SYLLABUS.md` for the shared week-by-week plan, and `docs/PROJECT_BRIEF.md` for the full brief.
