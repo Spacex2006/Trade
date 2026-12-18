@@ -51,8 +51,10 @@ Step 6. Check everything works
     cd technical
     python config.py               -> "Keys file: api_keys.txt found", 13 tickers
     python -m utils.sessions       -> session table in ET / UTC / your local time
-    python -m pytest -q tests      -> all tests pass (46 at the time of writing)
+    python -m pytest -q tests      -> all tests pass (59 at the time of writing)
     cd ..
+    python run_dashboard.py        -> live dashboard opens in your browser
+                                      (Ctrl+C in the terminal to stop it)
     python run_analyser.py         -> market report opens in your browser
     python run_bot.py --replay     -> paper bot replays the last session, prints a summary
   If all of these work, setup is done.
@@ -64,6 +66,7 @@ PART 2: DAILY USE
   2. Get the group's latest work:     git pull
   3. If requirements.txt changed:     pip install -r requirements.txt
   4. Run things:
+       python run_dashboard.py             live dashboard (prices, peers, news, options)
        python run_analyser.py              market report (add --help for options)
        python run_bot.py                   paper bot on live prices
        python run_bot.py --replay          replay the last session (any time)
@@ -93,19 +96,21 @@ PART 3: HOW THE PROJECT IS STRUCTURED (follow this for all new work)
       analytics/            pure math: returns, volatility, indicators, correlation
       analyser/             market report (charts + summary table)
       bot/                  local paper bot (simulated broker ONLY)
+      dashboard/            live one-screen dashboard (Dash web app, local only)
+      news/                 headlines, catalyst tags, sentiment
+      options/              Black-Scholes, Greeks, implied vol, chain metrics
       tests/                pytest tests, one file per module
       notebooks/            scratch experiments (never imported by code)
       cache/ logs/ journal/ output/   generated files, not committed
 
   Planned folders (create them when their phase starts):
-      technical/news/       Phase 4: headlines, sentiment, catalyst tags
-      technical/options/    Phase 5: options chains, Black-Scholes, Greeks, IV
       technical/backtest/   Phase 6: historical backtester with costs
 
   Where does new work go?
     - Downloads data from the internet          -> technical/data/ (or news/)
     - Calculates a number from data             -> technical/analytics/
     - Draws a chart or builds the report        -> technical/analyser/
+    - A live panel on the dashboard             -> technical/dashboard/
     - Makes trading decisions                   -> technical/bot/
     - A setting someone might want to change    -> technical/config.py
     - An explanation of a concept               -> learning/

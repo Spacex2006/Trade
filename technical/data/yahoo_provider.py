@@ -147,16 +147,21 @@ class YahooProvider(PriceProvider):
         ticker: str,
         interval: str = "1m",
         period: str = "1d",
+        prepost: bool = False,
     ) -> pd.DataFrame:
-        """Fetch recent intraday bars including the latest available bars."""
-        label = f"{ticker} intraday({period},{interval})"
+        """Fetch recent intraday bars including the latest available bars.
+
+        When ``prepost=True``, Yahoo includes pre-market (04:00-09:30 ET) and
+        after-hours (16:00-20:00 ET) bars alongside regular trading hours.
+        """
+        label = f"{ticker} intraday({period},{interval},prepost={prepost})"
         raw = self._run_with_retry(
             label,
             lambda: yf.Ticker(ticker).history(
                 period=period,
                 interval=interval,
                 auto_adjust=True,
-                prepost=False,
+                prepost=prepost,
                 actions=False,
             ),
         )

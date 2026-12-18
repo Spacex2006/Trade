@@ -210,6 +210,17 @@ CORE_STATS_SESSIONS: tuple[str, ...] = ("regular",)
 # and 20% above the higher of (official close, 19:30 ET last sale).
 OVERNIGHT_PRICE_BAND_PCT: float = 0.20
 
+# --------------------------------------------------------------------------
+# Live dashboard
+# --------------------------------------------------------------------------
+DASHBOARD_HOST: str = "127.0.0.1"  # local only: not reachable from outside
+DASHBOARD_PORT: int = 8050
+REFRESH_PRICES_SECONDS: int = 30
+REFRESH_NEWS_SECONDS: int = 300
+REFRESH_OPTIONS_SECONDS: int = 300
+# Each dashboard panel links its concept note here (the "i" buttons).
+LEARNING_BASE_URL: str = "https://github.com/Spacex2006/Trade/blob/main/learning"
+
 # Paper fills are optimistic; charge a cost so a strategy must earn it back.
 SLIPPAGE_BPS: float = 5.0  # 5 basis points = 0.05% per side
 COMMISSION_PER_TRADE_USD: float = 0.0

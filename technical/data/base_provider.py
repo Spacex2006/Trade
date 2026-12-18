@@ -54,6 +54,7 @@ class PriceProvider(ABC):
         ticker: str,
         interval: str = "1m",
         period: str = "1d",
+        prepost: bool = False,
     ) -> pd.DataFrame:
         """Fetch recent intraday OHLCV bars including the latest bars."""
 

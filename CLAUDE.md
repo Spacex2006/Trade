@@ -4,7 +4,7 @@ Original brief: `docs/PROJECT_BRIEF.md` (curriculum, data stack, quality rules).
 ## Layout
 Setup steps, file-placement rules and code rules for humans and AI: `SETUP.txt`.
 - `learning/` — concise concept notes (intuition with an NVDA example, formulas, traps, exercises, verified free links). Teaching lives here, separate from code.
-- `technical/` — all Python; run modules from inside it as `python -m <pkg>`. Packages: `data/` (provider interface + yfinance + Parquet cache), `analytics/`, `analyser/` (visual market report; news analysis = next phase), `bot/` (local paper bot), `utils/`, `tests/`. `config.py` holds settings.
+- `technical/` — all Python; run modules from inside it as `python -m <pkg>`. Packages: `data/` (provider interface + yfinance + Parquet cache), `analytics/`, `analyser/` (static market report), `dashboard/` (live one-screen Dash app), `news/`, `options/`, `bot/` (local paper bot), `utils/`, `tests/`. `config.py` holds settings.
 - Root launchers `run_analyser.py`, `run_bot.py` for non-technical users. Project venv: `.venv/` (`.venv/bin/python`).
 - API keys: only in root `api_keys.txt` (gitignored; template `api_keys.example.txt`), read by `technical/config.py`.
 

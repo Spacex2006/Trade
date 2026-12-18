@@ -14,6 +14,8 @@ A study-group project for learning how markets work, using NVIDIA (NVDA) and its
 | `docs/` | Project brief and week-by-week plan | [`docs/SYLLABUS.md`](docs/SYLLABUS.md) |
 
 Inside `technical/`:
+- **`dashboard/`** — the **live market dashboard**: one screen with live NVDA prices (sessions shaded, VWAP), all related stocks, a live news feed with catalyst tags and sentiment, options (implied volatility, expected move, put/call ratios, our own Black-Scholes Greeks) and market context. Every panel links to its learning note.
+- `news/` (headlines, tags, sentiment), `options/` (Black-Scholes, Greeks, implied vol, chain metrics).
 - **`analyser/`** — the **market analyser**: downloads prices for NVDA and related stocks and builds an interactive chart report in your browser (price, momentum, volatility, correlations, drawdowns). News analysis comes in the next phase.
 - **`bot/`** — the **local paper bot**: watches near-live NVDA prices, runs a simple example strategy, and trades a *simulated* account. It never connects to a brokerage. See [`technical/bot/README.md`](technical/bot/README.md) to write your own strategy.
 - `data/` (price download + cache), `analytics/` (returns, indicators, correlation), `utils/` (time zones, logging), `tests/`.
@@ -37,6 +39,7 @@ Full step-by-step guide (for people and AI assistants), project structure and ru
 ## Run it
 
 ```bash
+python run_dashboard.py         # LIVE dashboard in your browser (refreshes itself)
 python run_analyser.py          # builds the market report and opens it in your browser
 python run_bot.py               # paper bot on live prices (replays the last session if the market is closed)
 python run_bot.py --replay      # always replay the last session (good for demos)
