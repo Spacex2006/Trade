@@ -17,6 +17,7 @@ from plotly.subplots import make_subplots
 from analytics.indicators import sma
 from dashboard import theme as th
 from dashboard.figures import empty_figure
+from dashboard.figures_events import add_earnings_markers, add_news_markers
 from utils.timeutils import to_et
 
 RANGE_BUTTONS: dict[str, list[tuple[int, str, str]]] = {
@@ -30,8 +31,18 @@ OVERLAY_COLORS = {"vwap": th.SERIES[3], "sma20": th.SERIES[2], "sma50": th.SERIE
 
 
 def et_naive(index: pd.Index) -> list:
-    """Convert UTC timestamps to naive ET datetimes (what Plotly should show)."""
-    return [to_et(ts.to_pydatetime()).replace(tzinfo=None) for ts in index]
+    """Convert UTC timestamps to naive ET datetimes (what Plotly should show).
+
+    Daily bars are stamped 00:00 UTC on their trading date. Shifting those to
+    ET would move each candle to 19:00/20:00 the evening before, so Monday's
+    bar would land on Sunday and vanish inside the hidden weekend. A series
+    made only of midnight stamps is therefore kept on its own calendar date.
+    """
+    idx = pd.DatetimeIndex(index)
+    utc = idx.tz_convert("UTC") if idx.tz is not None else idx
+    if len(utc) and (utc == utc.normalize()).all():
+        return list(utc.tz_localize(None).to_pydatetime()) if utc.tz is not None else list(utc.to_pydatetime())
+    return [to_et(ts.to_pydatetime()).replace(tzinfo=None) for ts in idx]
 
 
 def range_breaks(timeframe: str) -> list[dict]:
@@ -74,6 +85,8 @@ def make_price_chart(
     chart_type: str = "candle",
     overlays: list[str] | None = None,
     prev_close: float = float("nan"),
+    news: pd.DataFrame | None = None,
+    earnings: pd.DataFrame | None = None,
 ) -> go.Figure:
     """Build the main chart for one ticker with the user's chosen options."""
     overlays = overlays or []
@@ -117,6 +130,10 @@ def make_price_chart(
                              hovertemplate="Vol %{y:,.0f}<extra></extra>"), row=2, col=1)
     if "sessions" in overlays and "session" in df.columns and timeframe in ("1D", "5D", "1M"):
         _shade_sessions(fig, x, df["session"].astype(str).tolist())
+    if "news" in overlays:
+        add_news_markers(fig, df, x, ticker, news)
+    if "earnings" in overlays:
+        add_earnings_markers(fig, df, earnings)
 
     layout = th.base_layout(520, uirevision=f"{ticker}|{timeframe}", showlegend=len(fig.data) > (2 if show_vol else 1))
     fig.update_layout(**layout, xaxis_rangeslider_visible=False, bargap=0.1)

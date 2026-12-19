@@ -15,10 +15,11 @@ from dashboard import theme as th
 from dashboard.components import learn_link, session_info_now
 from dashboard.components_stock import peer_table
 from dashboard.history import TIMEFRAMES
+from dashboard.layout_replay import replay_tab
 
 KEEP = {"persistence": True, "persistence_type": "local"}
 OVERLAYS = [("Volume", "volume"), ("VWAP", "vwap"), ("SMA 20", "sma20"), ("SMA 50", "sma50"),
-            ("Prev close", "prev"), ("Sessions", "sessions")]
+            ("Prev close", "prev"), ("Sessions", "sessions"), ("News", "news"), ("Earnings", "earnings")]
 
 
 def _seg(id_: str, options: list[tuple[str, str]], value: str) -> dcc.RadioItems:
@@ -51,7 +52,7 @@ def _chart_tab() -> dcc.Tab:
     tools = html.Div([
         _labelled("Type", _seg("chart-type", [("Candles", "candle"), ("Line", "line"), ("Area", "area")], "candle")),
         _labelled("Show", dcc.Checklist(id="overlays", options=[{"label": lbl, "value": v} for lbl, v in OVERLAYS],
-                                        value=["volume", "vwap", "prev", "sessions"], className="chips", inline=True, **KEEP)),
+                                        value=["volume", "vwap", "prev", "sessions", "news", "earnings"], className="chips", inline=True, **KEEP)),
     ], className="toolbar")
     hint = html.Div("Scroll to zoom · drag to pan · double-click to reset · range buttons jump to the latest bars",
                     style={"fontSize": "11px", "color": th.TEXT_3, "marginTop": "-4px"})
@@ -102,7 +103,8 @@ def build_layout() -> html.Div:
                                              value="NVDA", clearable=False, style={"width": "120px"}, **KEEP)),
             _labelled("Timeframe", _seg("timeframe", [(k, k) for k in TIMEFRAMES], "1D")),
         ], className="toolbar ws-tools"),
-        dcc.Tabs(id="tabs", value="chart", className="tabs-bar", children=[_chart_tab(), _peers_tab(), _compare_tab(), _options_tab()], **KEEP),
+        dcc.Tabs(id="tabs", value="chart", className="tabs-bar",
+                 children=[_chart_tab(), _peers_tab(), _compare_tab(), _options_tab(), replay_tab()], **KEEP),
     ], className="panel ws")
 
     side = html.Div([

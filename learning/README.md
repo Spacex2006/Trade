@@ -20,6 +20,7 @@ Short, hands-on study notes for a small group learning quantitative finance arou
 | 06 | [06-options-and-greeks.md](06-options-and-greeks.md) | Payoffs, Black-Scholes, put-call parity, Greeks, implied vol, skew, IV crush | `technical/options/` (planned) |
 | 07 | [07-backtesting-and-risk.md](07-backtesting-and-risk.md) | Biases, overfitting, walk-forward splits, costs, Sharpe/Sortino, benchmarks | `technical/backtest/` (planned) |
 | 08 | [08-trading-bots-explained.md](08-trading-bots-explained.md) | Bot pipeline, sizing, daily loss limits, kill switch, local simulated account | `technical/bot/` |
+| 09 | [09-replay-and-prediction.md](09-replay-and-prediction.md) | Hindsight bias, base rates, hit rate vs calibration, Brier score, small samples | `technical/dashboard/replay_logic.py` |
 
 ## How to Use These Notes as a Group
 

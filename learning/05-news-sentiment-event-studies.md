@@ -55,4 +55,4 @@ Three recurring catalysts dominate NVDA headlines: **quarterly earnings** (reven
 
 ## In our code
 
-Planned in `technical/news/` (planned), with event-window return helpers using `technical/analytics/returns.py`.
+Headlines, tags and sentiment live in `technical/news/`. The dashboard's Chart tab draws each headline at the bar it was published in and each earnings date as an "E" line (`technical/dashboard/events.py`). Hover an "E" on the 1Y chart and compare the EPS surprise with the next session's move. Event-window (CAR) helpers are still planned.

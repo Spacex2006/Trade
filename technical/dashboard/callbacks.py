@@ -14,8 +14,10 @@ from dash import ALL, ClientsideFunction, Input, Output, State, ctx, html
 from dashboard import theme as th
 from dashboard.callbacks_options import register_options_callbacks
 from dashboard.callbacks_peers import register_peer_callbacks
+from dashboard.callbacks_replay import register_replay_callbacks
 from dashboard.components import metric_card, news_list, session_info_now
 from dashboard.components_stock import stock_profile, ticker_strip
+from dashboard.events import get_earnings_dates, get_ticker_news
 from dashboard.figures import empty_figure, make_vix_context_chart
 from dashboard.figures_price import make_price_chart
 from dashboard.history import get_history
@@ -102,7 +104,17 @@ def register_callbacks(app: dash.Dash) -> None:
         try:
             df = get_history(symbol, timeframe)
             prev = get_prev_regular_close(symbol) if timeframe == "1D" else float("nan")
-            return make_price_chart(df, symbol, timeframe, chart_type, overlays, prev)
+            try:
+                news = get_ticker_news(symbol)
+            except Exception as exc:
+                log.warning("News overlay unavailable: %s", exc)
+                news = None
+            try:
+                earnings = get_earnings_dates(symbol)
+            except Exception as exc:
+                log.warning("Earnings overlay unavailable for %s: %s", symbol, exc)
+                earnings = None
+            return make_price_chart(df, symbol, timeframe, chart_type, overlays, prev, news=news, earnings=earnings)
         except Exception as exc:
             log.exception("Price chart failed")
             return empty_figure(f"data unavailable: {exc}", 520)
@@ -121,3 +133,4 @@ def register_callbacks(app: dash.Dash) -> None:
 
     register_peer_callbacks(app)
     register_options_callbacks(app)
+    register_replay_callbacks(app)
