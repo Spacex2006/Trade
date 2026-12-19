@@ -14,7 +14,7 @@ A study-group project for learning how markets work, using NVIDIA (NVDA) and its
 | `docs/` | Project brief and week-by-week plan | [`docs/SYLLABUS.md`](docs/SYLLABUS.md) |
 
 Inside `technical/`:
-- **`dashboard/`** — the **live market dashboard**: one screen with live NVDA prices (sessions shaded, VWAP), all related stocks, a live news feed with catalyst tags and sentiment, options (implied volatility, expected move, put/call ratios, our own Black-Scholes Greeks) and market context. Every panel links to its learning note.
+- **`dashboard/`** — the **live market dashboard**: a zoomable chart for any ticker in the universe (1D to 1Y, sessions shaded, VWAP, SMAs), a profile and peer comparison for every related stock, a live news feed with catalyst tags and sentiment, options (implied volatility, expected move, put/call ratios, our own Black-Scholes Greeks) and market context. Every panel links to its learning note.
 - `news/` (headlines, tags, sentiment), `options/` (Black-Scholes, Greeks, implied vol, chain metrics).
 - **`analyser/`** — the **market analyser**: downloads prices for NVDA and related stocks and builds an interactive chart report in your browser (price, momentum, volatility, correlations, drawdowns). News analysis comes in the next phase.
 - **`bot/`** — the **local paper bot**: watches near-live NVDA prices, runs a simple example strategy, and trades a *simulated* account. It never connects to a brokerage. See [`technical/bot/README.md`](technical/bot/README.md) to write your own strategy.

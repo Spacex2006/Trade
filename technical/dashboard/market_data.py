@@ -40,8 +40,8 @@ def _ticker_group(ticker: str) -> str:
 
 @ttl_cache(DAILY_TTL_SECONDS)
 def get_daily_data() -> dict[str, pd.DataFrame]:
-    """Fetch 6 months of daily adjusted bars once per hour."""
-    return get_daily_batch(config.UNIVERSE, period="6mo", interval="1d")
+    """Fetch 1 year of daily adjusted bars once per hour (6M/1Y charts, 52-week range)."""
+    return get_daily_batch(config.UNIVERSE, period="1y", interval="1d")
 
 
 @ttl_cache(config.REFRESH_PRICES_SECONDS)
@@ -102,19 +102,6 @@ def _regular_vwap(df: pd.DataFrame) -> pd.Series:
     return vwap
 
 
-def get_nvda_intraday_tagged() -> pd.DataFrame:
-    """Return NVDA's most recent day of 1m bars with session and VWAP columns."""
-    nvda = get_intraday_data().get("NVDA")
-    if nvda is None or nvda.empty:
-        return pd.DataFrame()
-    day_df = _latest_et_day(nvda)
-    if day_df.empty:
-        return day_df
-    day_df["session"] = tag_sessions(pd.DatetimeIndex(day_df.index), venue="exchange")
-    day_df["vwap"] = _regular_vwap(day_df)
-    return day_df
-
-
 def get_prev_regular_close(ticker: str) -> float:
     """Return the most recent completed regular-session close for ``ticker``."""
     daily = get_daily_data().get(ticker)
@@ -132,27 +119,6 @@ def get_prev_regular_close(ticker: str) -> float:
         if last_daily_date == last_bar_date:
             return float(closes.iloc[-2])
     return float(closes.iloc[-1])
-
-
-def get_normalised_intraday() -> pd.DataFrame:
-    """Intraday % change vs previous close for tradable tickers on latest day."""
-    intra_map = get_intraday_data()
-    series_map: dict[str, pd.Series] = {}
-    for ticker in config.TRADABLE:
-        df = intra_map.get(ticker)
-        if df is None or df.empty:
-            continue
-        day_df = _latest_et_day(df)
-        if day_df.empty:
-            continue
-        base = get_prev_regular_close(ticker)
-        if not math.isfinite(base) or base <= 0.0:
-            base = float(day_df["close"].dropna().iloc[0])
-        if base > 0.0:
-            series_map[ticker] = (day_df["close"] / base - 1.0) * 100.0
-    if not series_map:
-        return pd.DataFrame()
-    return pd.DataFrame(series_map).sort_index().ffill()
 
 
 def build_snapshot() -> pd.DataFrame:
@@ -197,8 +163,10 @@ def build_snapshot() -> pd.DataFrame:
                 ext_change_pct = change_pct
 
         rv_21, move_sigma, corr_nvda, beta_qqq, rsi_14, pct_sma50 = (float("nan"),) * 6
+        wk52_low, wk52_high = float("nan"), float("nan")
         if not daily.empty and "close" in daily.columns:
             close = daily["close"].dropna()
+            wk52_low, wk52_high = float(daily["low"].min()), float(daily["high"].max())
             rets = log_returns(close).dropna()
             rv_s = rolling_volatility(rets, window=21, annualise=True).dropna()
             if not rv_s.empty:
@@ -228,5 +196,6 @@ def build_snapshot() -> pd.DataFrame:
             "realised_vol_21d": rv_21, "move_sigma": move_sigma,
             "corr_nvda_60d": corr_nvda, "beta_qqq": beta_qqq,
             "rsi_14": rsi_14, "pct_from_sma50": pct_sma50,
+            "wk52_low": wk52_low, "wk52_high": wk52_high,
         })
     return pd.DataFrame(rows)

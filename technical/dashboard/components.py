@@ -18,41 +18,23 @@ from utils.sessions import (
     REGULAR_OPEN,
     classify_us_session,
 )
+from dashboard import theme as th
 from utils.timeutils import ET, now_utc, to_et, to_local
 
 SESSION_BADGE_COLORS: dict[str, str] = {
-    "regular": "#16a34a",
-    "pre_market": "#d97706",
-    "after_hours": "#2563eb",
-    "overnight": "#7c3aed",
-    "maintenance": "#64748b",
-    "closed": "#dc2626",
-}
-
-SENTIMENT_COLORS: dict[str, str] = {
-    "positive": "#4ade80",
-    "negative": "#f87171",
-    "neutral": "#94a3b8",
-}
-
-CARD_STYLE: dict[str, str] = {
-    "backgroundColor": "#121826",
-    "border": "1px solid #1e293b",
-    "borderRadius": "8px",
-    "padding": "10px 12px",
-    "minWidth": "0",
+    "regular": th.UP,
+    "pre_market": th.SERIES[3],
+    "after_hours": th.ACCENT,
+    "overnight": "#9887ef",
+    "maintenance": th.TEXT_3,
+    "closed": th.TEXT_3,
 }
 
 
-def learn_link(note_slug: str, label: str = "ⓘ learn") -> html.A:
-    """Build a small link to the matching concept note in ``learning/``."""
-    return html.A(
-        label,
-        href=f"{config.LEARNING_BASE_URL}/{note_slug}.md",
-        target="_blank",
-        rel="noopener noreferrer",
-        style={"fontSize": "11px", "color": "#60a5fa", "textDecoration": "none", "marginLeft": "6px"},
-    )
+def learn_link(note_slug: str, label: str = "learn ↗") -> html.A:
+    """Small link to the matching concept note in ``learning/``."""
+    return html.A(label, href=f"{config.LEARNING_BASE_URL}/{note_slug}.md", target="_blank",
+                  rel="noopener noreferrer", className="learn")
 
 
 def metric_card(
@@ -62,16 +44,12 @@ def metric_card(
     color: str | None = None,
     note_slug: str | None = None,
 ) -> html.Div:
-    """Compact KPI card with optional colour highlight and 'ⓘ learn' link."""
-    header = html.Div(
-        [html.Span(title), learn_link(note_slug) if note_slug else None],
-        style={"fontSize": "11px", "color": "#94a3b8", "marginBottom": "4px"},
-    )
-    val_style = {"fontSize": "18px", "fontWeight": "600", "color": color or "#f1f5f9"}
-    return html.Div(
-        [header, html.Div(value, style=val_style), html.Div(subtitle, style={"fontSize": "11px", "color": "#64748b", "marginTop": "2px"})],
-        style=CARD_STYLE,
-    )
+    """Compact KPI tile: label, big number, one-line context, learn link."""
+    return html.Div([
+        html.Div([html.Span(title), learn_link(note_slug, "?") if note_slug else None], className="kpi-label"),
+        html.Div(value, className="kpi-value", style={"color": color or th.TEXT}),
+        html.Div(subtitle, className="kpi-sub"),
+    ], className="kpi")
 
 
 def _next_boundary(et_now: datetime) -> tuple[datetime, str]:
@@ -132,78 +110,65 @@ def _fmt_num(val: Any, fmt: str, fallback: str = "—") -> str:
         return fallback
 
 
-def related_stocks_table(df: pd.DataFrame) -> html.Div:
-    """HTML table of the universe grouped by role with green/red change cues."""
+def news_list(df: pd.DataFrame, focus: str | None = None) -> html.Div:
+    """Headline list; with ``focus`` only stories tagged with that ticker.
+
+    The dot is VADER sentiment (a word-list score, often wrong on finance
+    jargon): green positive, red negative, grey neutral, with the score on hover.
+    """
     if df is None or df.empty:
-        return html.Div("Market snapshot unavailable", style={"color": "#94a3b8", "padding": "12px"})
-
-    cols = ["Ticker", "Last", "Chg %", "Ext %", "Vol 21d", "σ Move", "Corr", "β QQQ", "RSI14", "SMA50 %"]
-    header_row = html.Tr([html.Th(c, style={"padding": "6px 8px", "textAlign": "left" if i == 0 else "right", "fontSize": "11px", "color": "#94a3b8", "borderBottom": "1px solid #334155"}) for i, c in enumerate(cols)])
-    body_rows: list[html.Tr] = []
-    for group in ("Core", "Supply Chain", "Hyperscalers", "Benchmarks"):
-        sub = df[df["group"] == group]
-        if sub.empty:
-            continue
-        body_rows.append(html.Tr([html.Td(group.upper(), colSpan=len(cols), style={"padding": "5px 8px", "fontSize": "10px", "fontWeight": "700", "color": "#60a5fa", "backgroundColor": "#0f172a", "letterSpacing": "0.05em"})]))
-        for r in sub.itertuples(index=False):
-            chg = float(r.change_pct) if math.isfinite(r.change_pct) else None
-            chg_col = "#4ade80" if (chg is not None and chg > 0) else "#f87171" if (chg is not None and chg < 0) else "#e2e8f0"
-            body_rows.append(
-                html.Tr([
-                    html.Td(r.ticker, title=r.role, style={"padding": "4px 8px", "fontWeight": "600", "color": "#76b900" if r.ticker == "NVDA" else "#e2e8f0"}),
-                    html.Td(_fmt_num(r.last_price, "${:.2f}"), style={"padding": "4px 8px", "textAlign": "right"}),
-                    html.Td(_fmt_num(r.change_pct, "{:+.2f}%"), style={"padding": "4px 8px", "textAlign": "right", "color": chg_col, "fontWeight": "600"}),
-                    html.Td(_fmt_num(r.ext_change_pct, "{:+.2f}%"), style={"padding": "4px 8px", "textAlign": "right", "color": "#cbd5e1"}),
-                    html.Td(_fmt_num(r.realised_vol_21d * 100.0 if math.isfinite(r.realised_vol_21d) else float("nan"), "{:.0f}%"), style={"padding": "4px 8px", "textAlign": "right"}),
-                    html.Td(_fmt_num(r.move_sigma, "{:+.2f}σ"), style={"padding": "4px 8px", "textAlign": "right"}),
-                    html.Td(_fmt_num(r.corr_nvda_60d, "{:.2f}"), style={"padding": "4px 8px", "textAlign": "right"}),
-                    html.Td(_fmt_num(r.beta_qqq, "{:.2f}"), style={"padding": "4px 8px", "textAlign": "right"}),
-                    html.Td(_fmt_num(r.rsi_14, "{:.0f}"), style={"padding": "4px 8px", "textAlign": "right"}),
-                    html.Td(_fmt_num(r.pct_from_sma50, "{:+.1f}%"), style={"padding": "4px 8px", "textAlign": "right"}),
-                ], style={"borderBottom": "1px solid #1e293b", "fontSize": "12px"})
-            )
-    return html.Div(html.Table([html.Thead(header_row), html.Tbody(body_rows)], style={"width": "100%", "borderCollapse": "collapse"}), style={"overflowX": "auto"})
-
-
-def news_list(df: pd.DataFrame) -> html.Div:
-    """Scrollable list of normalised headlines with chips and sentiment dots."""
-    if df is None or df.empty:
-        return html.Div("News feed unavailable", style={"color": "#94a3b8", "padding": "12px"})
+        return html.Div("News feed unavailable", style={"color": th.TEXT_2, "padding": "12px"})
+    if focus:
+        df = df[df["related"].apply(lambda rel: focus in (rel or []))]
+        if df.empty:
+            return html.Div(f"No recent headlines tagged {focus}.", style={"color": th.TEXT_2, "padding": "12px"})
+    dot_cols = {"positive": th.UP, "negative": th.DOWN}
     items: list[html.Div] = []
     for r in df.itertuples(index=False):
-        loc_ts = to_local(r.published_utc).strftime("%m-%d %H:%M")
+        loc_ts = to_local(r.published_utc).strftime("%b %d %H:%M")
         et_ts = to_et(r.published_utc).strftime("%Y-%m-%d %H:%M %Z")
-        dot_col = SENTIMENT_COLORS.get(r.sentiment_label, "#94a3b8")
-        chips = [html.Span(t, style={"fontSize": "10px", "padding": "1px 5px", "borderRadius": "4px", "backgroundColor": "#1e293b", "color": "#cbd5e1", "marginRight": "4px"}) for t in (r.related or [])[:4]]
-        tags = [html.Span(tag.replace("_", " "), style={"fontSize": "10px", "padding": "1px 5px", "borderRadius": "4px", "backgroundColor": "#172554", "color": "#93c5fd", "marginRight": "4px"}) for tag in (r.tags or [])]
-        title_node = html.A(r.title, href=r.url or "#", target="_blank", rel="noopener noreferrer", style={"color": "#f1f5f9", "textDecoration": "none", "fontSize": "12.5px", "fontWeight": "500"})
+        chips = [html.Span(t, className="chip") for t in (r.related or [])[:4]]
+        tags = [html.Span(tag.replace("_", " "), className="chip", style={"color": th.ACCENT}) for tag in (r.tags or [])]
         items.append(html.Div([
-            html.Div([html.Span("●", style={"color": dot_col, "marginRight": "6px"}, title=f"VADER {r.sentiment:+.2f} ({r.sentiment_label})"), title_node]),
-            html.Div([html.Span(loc_ts, title=et_ts, style={"fontSize": "10px", "color": "#64748b", "marginRight": "6px"}), html.Span(r.publisher, style={"fontSize": "10px", "color": "#94a3b8", "marginRight": "6px"}), *chips, *tags], style={"marginTop": "4px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "gap": "2px"}),
-        ], style={"padding": "8px 10px", "borderBottom": "1px solid #1e293b"}))
+            html.A(r.title, href=r.url or "#", target="_blank", rel="noopener noreferrer"),
+            html.Div([
+                html.Span("●", title=f"VADER {r.sentiment:+.2f} ({r.sentiment_label})",
+                          style={"color": dot_cols.get(r.sentiment_label, th.TEXT_3), "marginRight": "6px", "fontSize": "9px"}),
+                html.Span(loc_ts, title=et_ts, style={"color": th.TEXT_3, "marginRight": "6px"}),
+                html.Span(r.publisher, style={"color": th.TEXT_2, "marginRight": "8px"}), *chips, *tags,
+            ], style={"marginTop": "5px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "gap": "2px", "fontSize": "11px"}),
+        ], className="news-item"))
     return html.Div(items)
 
 
 def greeks_table(df: pd.DataFrame, atm_strike: float | None = None) -> html.Div:
-    """Near-ATM options table showing our Black-Scholes IV and Greeks."""
+    """Near-the-money option table with our Black-Scholes IV and Greeks.
+
+    Delta: $ change per $1 stock move. Gamma: how fast delta changes.
+    Theta: $ lost per day from time decay. Vega: $ change per 1 vol point.
+    """
     if df is None or df.empty:
-        return html.Div("Greeks table unavailable", style={"color": "#94a3b8", "padding": "12px"})
-    headers = ["C Mid", "C IV", "C Δ", "C Γ", "C Θ", "C ν", "Strike", "P Mid", "P IV", "P Δ", "P Θ", "P ν"]
-    thead = html.Tr([html.Th(h, style={"padding": "5px 6px", "textAlign": "center" if h == "Strike" else "right", "fontSize": "11px", "color": "#94a3b8", "borderBottom": "1px solid #334155"}) for h in headers])
+        return html.Div("Greeks table unavailable", style={"color": th.TEXT_2, "padding": "12px"})
+    headers = ["C mid", "C IV", "C Δ", "C Γ", "C Θ", "C ν", "Strike", "P mid", "P IV", "P Δ", "P Θ", "P ν"]
+    cell = {"padding": "5px 7px", "textAlign": "right", "borderBottom": f"1px solid {th.BORDER}"}
+    thead = html.Tr([html.Th(h, style={**cell, "textAlign": "center" if h == "Strike" else "right", "color": th.TEXT_3,
+                                       "fontWeight": "500", "fontSize": "11px", "background": th.PANEL_2}) for h in headers])
     rows = []
     for r in df.itertuples(index=False):
         is_atm = atm_strike is not None and math.isclose(float(r.strike), float(atm_strike), rel_tol=1e-6)
-        row_bg = "rgba(118, 185, 0, 0.14)" if is_atm else "transparent"
+        pct = lambda v: v * 100.0 if math.isfinite(v) else float("nan")  # noqa: E731
         vals = [
-            _fmt_num(r.call_mid, "${:.2f}"),
-            _fmt_num(r.call_iv * 100.0 if math.isfinite(r.call_iv) else float("nan"), "{:.1f}%"),
+            _fmt_num(r.call_mid, "{:.2f}"), _fmt_num(pct(r.call_iv), "{:.1f}%"),
             _fmt_num(r.call_delta, "{:.2f}"), _fmt_num(r.call_gamma, "{:.3f}"),
             _fmt_num(r.call_theta, "{:.3f}"), _fmt_num(r.call_vega, "{:.3f}"),
-            _fmt_num(r.strike, "${:.2f}"),
-            _fmt_num(r.put_mid, "${:.2f}"),
-            _fmt_num(r.put_iv * 100.0 if math.isfinite(r.put_iv) else float("nan"), "{:.1f}%"),
+            _fmt_num(r.strike, "{:.1f}"),
+            _fmt_num(r.put_mid, "{:.2f}"), _fmt_num(pct(r.put_iv), "{:.1f}%"),
             _fmt_num(r.put_delta, "{:.2f}"), _fmt_num(r.put_theta, "{:.3f}"), _fmt_num(r.put_vega, "{:.3f}"),
         ]
-        cells = [html.Td(v, style={"padding": "4px 6px", "textAlign": "center" if i == 6 else "right", "fontWeight": "700" if i == 6 else "400", "color": "#fbbf24" if i == 6 and is_atm else "#e2e8f0"}) for i, v in enumerate(vals)]
-        rows.append(html.Tr(cells, style={"backgroundColor": row_bg, "borderBottom": "1px solid #1e293b", "fontSize": "11.5px"}))
-    return html.Div(html.Table([html.Thead(thead), html.Tbody(rows)], style={"width": "100%", "borderCollapse": "collapse"}), style={"overflowX": "auto"})
+        cells = [html.Td(v, style={**cell, "textAlign": "center" if i == 6 else "right",
+                                   "fontWeight": "700" if i == 6 else "400", "background": th.PANEL_2 if i == 6 else "transparent"})
+                 for i, v in enumerate(vals)]
+        rows.append(html.Tr(cells, title="at the money" if is_atm else None,
+                            style={"boxShadow": f"inset 3px 0 0 {th.ACCENT}" if is_atm else None, "fontWeight": "600" if is_atm else None}))
+    return html.Div(html.Table([html.Thead(thead), html.Tbody(rows)], className="num",
+                               style={"width": "100%", "borderCollapse": "collapse", "fontSize": "12px"}), style={"overflowX": "auto"})

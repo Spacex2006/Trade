@@ -1,6 +1,6 @@
 # Live Market Dashboard
 
-A single-screen local browser dashboard for learning how **NVDA**, its semiconductor/cloud peers, live news, and options move together.
+A local browser dashboard for learning how **NVDA**, its semiconductor/cloud peers, live news, and options move together.
 
 ## How to run
 
@@ -16,18 +16,28 @@ Or from `technical/`:
 python -m dashboard --port 8050 --no-open
 ```
 
-## What each panel shows
+## Layout
 
-- **Header bar** — Current US exchange session badge (`PRE-MARKET`, `REGULAR`, `AFTER-HOURS`, `OVERNIGHT`, `CLOSED`), live ET and local clocks, and a countdown to the next session boundary.
-- **Context KPI cards** — NVDA last price & % move, VIX level/change, QQQ & SPY changes, NVDA 21-day realised volatility vs ATM implied volatility, RSI(14), and % distance from the 50-day SMA.
-- **NVDA 1-min chart** — Intraday candlesticks including pre-market and after-hours bars, shaded by session, with a regular-session VWAP line (resets each session so thin extended-hours trades do not distort it) and a previous-close reference.
-- **VIX 30-day context** — Compact trend of expected 30-day S&P 500 volatility (broad market risk gauge).
-- **Related stocks table** — Entire universe grouped by role (Core, Supply Chain, Hyperscalers, Benchmarks) showing last price, change %, extended-hours %, 21-day vol, move in sigmas, 60-day correlation with NVDA, beta to QQQ, RSI(14), and % from SMA50.
-- **Intraday comparison chart** — Normalised % move vs previous close for NVDA (bold green), QQQ (dashed blue), and peers.
-- **Live news feed** — Merged Yahoo Finance (plus optional Finnhub) headlines de-duplicated by title, tagged with catalyst categories, VADER sentiment dots, related ticker chips, and local publish timestamps.
-- **Options & Greeks panel** — Expiry selector (defaults to nearest expiry ≥ 2 days out), ATM IV (computed with our Black-Scholes solver vs Yahoo's IV), expected move from the ATM straddle, put/call volume & OI ratios, volatility smile chart, and a near-ATM Greeks table.
+- **Header** — session badge (`PRE MARKET`, `REGULAR`, `AFTER HOURS`, `OVERNIGHT`, `CLOSED`), ET and local clocks, countdown to the next session boundary.
+- **Ticker strip** — every universe ticker with price and day change. Click one to open it in the Chart tab.
+- **Context tiles** — NVDA, QQQ, SPY, VIX (calm / normal / stressed), NVDA 21-day realised vol, RSI(14) and distance from SMA50.
+- **Workspace** (tabs, so charts get full size instead of all being squeezed onto one screen). *Symbol* and *Timeframe* (1D 1-min, 5D 5-min, 1M 30-min, 6M/1Y daily) apply to every tab.
+  - **Chart** — candles / line / area for the chosen symbol with toggles for volume, VWAP, SMA 20/50, previous close and session shading. Below it, the **stock profile**: day and 52-week range, extended-hours move, volume, move size in σ, 21-day vol, correlation to NVDA, beta to QQQ, RSI, distance from SMA50 (hover a label for a plain-English explanation).
+  - **Peers** — small multiples: % change of every ticker on one shared scale, with NVDA as a grey reference line in each panel; plus a sortable table of all stats. Click a panel or row to chart it.
+  - **Compare** — overlay NVDA and up to 4 others as % change from a common start, each line named at its end. A ticker keeps its colour while it is selected.
+  - **Options** — NVDA expiry picker, ATM IV (ours vs Yahoo), straddle expected move, put/call ratios, volatility smile and near-ATM Greeks.
+- **Side rail** — 60-day VIX and the news feed (All, or only headlines tagged with the current symbol).
 
-Every panel includes a **ⓘ learn** link pointing to the matching concept note in `learning/`.
+Your choices (symbol, timeframe, overlays, tab, compare list) are remembered in the browser.
+
+## Zoom and navigation
+
+- **Scroll** to zoom, **drag** to pan, **double-click** to reset. The mode bar (top-right on hover) also has zoom, pan, reset and PNG export.
+- **Range buttons** (15m, 30m, 1h, … / 1d, 1w, … / 1m, 3m, …) jump to the most recent bars.
+- After any zoom the price axis re-fits to the bars on screen (`assets/autoscale.js`), so small recent moves are not flattened by the full-day range.
+- Zoom survives the 30-second data refresh; changing symbol or timeframe starts a fresh view.
+
+Every section has a **learn ↗** link to the matching concept note in `learning/`. Colours live in `theme.py` (neutral dark, one blue accent; up/down always shown with ▲▼ or a sign, never colour alone).
 
 ## Refresh rates
 
@@ -35,7 +45,8 @@ Every panel includes a **ⓘ learn** link pointing to the matching concept note 
 - **Prices, charts & snapshot table**: every 30 seconds (`config.REFRESH_PRICES_SECONDS`)
 - **News feed**: every 300 seconds (`config.REFRESH_NEWS_SECONDS`)
 - **Options chain, smile & Greeks**: every 300 seconds (`config.REFRESH_OPTIONS_SECONDS`)
-- **Daily history (vol, beta, corr, RSI, SMA50)**: cached for 1 hour
+- **5D / 1M bars**: every ~2 minutes
+- **Daily history (1 year: vol, beta, corr, RSI, SMA50, 52-week range)**: cached for 1 hour
 
 ## Data limits & disclaimer
 

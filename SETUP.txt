@@ -96,7 +96,7 @@ PART 3: HOW THE PROJECT IS STRUCTURED (follow this for all new work)
       analytics/            pure math: returns, volatility, indicators, correlation
       analyser/             market report (charts + summary table)
       bot/                  local paper bot (simulated broker ONLY)
-      dashboard/            live one-screen dashboard (Dash web app, local only)
+      dashboard/            live dashboard with tabs (Dash web app, local only)
       news/                 headlines, catalyst tags, sentiment
       options/              Black-Scholes, Greeks, implied vol, chain metrics
       tests/                pytest tests, one file per module
