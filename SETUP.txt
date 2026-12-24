@@ -62,6 +62,8 @@ Step 6. Check everything works
 
 PART 2: DAILY USE
 ------------------
+  What each tool does and how to read its screens: GUIDE.md
+
   1. Open a terminal in the Trade folder and activate .venv (Step 4).
   2. Get the group's latest work:     git pull
   3. If requirements.txt changed:     pip install -r requirements.txt
@@ -86,6 +88,7 @@ PART 3: HOW THE PROJECT IS STRUCTURED (follow this for all new work)
   Trade/
     README.md               overview for visitors
     SETUP.txt               this file
+    GUIDE.md                user guide: what each tool does and how to run it
     api_keys.example.txt    key template (copy to api_keys.txt, never commit that)
     requirements.txt        Python packages
     run_analyser.py         one-click launcher for the market report

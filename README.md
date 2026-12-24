@@ -48,6 +48,8 @@ Full step-by-step guide (for people and AI assistants), project structure and ru
 
 ## Run it
 
+**New here? Read [`GUIDE.md`](GUIDE.md)**: what every tool does, what each tab shows, and how to run it.
+
 ```bash
 python run_dashboard.py         # LIVE dashboard in your browser (refreshes itself)
 python run_analyser.py          # builds the market report and opens it in your browser
