@@ -51,7 +51,7 @@ Step 6. Check everything works
     cd technical
     python config.py               -> "Keys file: api_keys.txt found", 13 tickers
     python -m utils.sessions       -> session table in ET / UTC / your local time
-    python -m pytest -q tests      -> all tests pass (59 at the time of writing)
+    python -m pytest -q tests      -> all tests pass (129 at the time of writing)
     cd ..
     python run_dashboard.py        -> live dashboard opens in your browser
                                       (Ctrl+C in the terminal to stop it)
@@ -70,6 +70,9 @@ PART 2: DAILY USE
        python run_analyser.py              market report (add --help for options)
        python run_bot.py                   paper bot on live prices
        python run_bot.py --replay          replay the last session (any time)
+       python run_cipla.py                 separate Cipla (NSE) report (add --live for Angel One prices)
+       python run_cipla_dashboard.py       live Cipla dashboard (port 8051; Angel One live if keys set)
+       python run_bigmoney.py              Big Money Tracker: unusual volume, big deals, delivery % (port 8052)
      Stop the bot: Ctrl+C, or create an empty file named STOP in technical/.
   5. Before sharing changes: run the tests (Step 6), then
        git add -A
@@ -87,6 +90,9 @@ PART 3: HOW THE PROJECT IS STRUCTURED (follow this for all new work)
     requirements.txt        Python packages
     run_analyser.py         one-click launcher for the market report
     run_bot.py              one-click launcher for the paper bot
+    run_cipla.py            one-click launcher for the Cipla (NSE) report
+    run_cipla_dashboard.py  one-click launcher for the live Cipla dashboard
+    run_bigmoney.py         one-click launcher for the Big Money Tracker (NSE end-of-day)
     docs/                   SYLLABUS.md (week-by-week plan), PROJECT_BRIEF.md
     learning/               concept notes: theory, formulas, traps, exercises, links
     technical/              ALL Python code
@@ -99,6 +105,10 @@ PART 3: HOW THE PROJECT IS STRUCTURED (follow this for all new work)
       dashboard/            live dashboard with tabs (Dash web app, local only)
       news/                 headlines, catalyst tags, sentiment
       options/              Black-Scholes, Greeks, implied vol, chain metrics
+      cipla/                separate Cipla (NSE) tracker: settings, report, data-only
+                            Angel One client (reads prices, can never place orders)
+      cipla_dashboard/      live Cipla dashboard (reuses the NVDA dashboard's theme)
+      bigmoney/             Big Money Tracker: NSE bhavcopy, bulk/block deals, signals
       tests/                pytest tests, one file per module
       notebooks/            scratch experiments (never imported by code)
       cache/ logs/ journal/ output/   generated files, not committed

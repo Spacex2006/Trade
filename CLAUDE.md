@@ -4,12 +4,12 @@ Original brief: `docs/PROJECT_BRIEF.md` (curriculum, data stack, quality rules).
 ## Layout
 Setup steps, file-placement rules and code rules for humans and AI: `SETUP.txt`.
 - `learning/` — concise concept notes (intuition with an NVDA example, formulas, traps, exercises, verified free links). Teaching lives here, separate from code.
-- `technical/` — all Python; run modules from inside it as `python -m <pkg>`. Packages: `data/` (provider interface + yfinance + Parquet cache), `analytics/`, `analyser/` (static market report), `dashboard/` (live one-screen Dash app), `news/`, `options/`, `bot/` (local paper bot), `utils/`, `tests/`. `config.py` holds settings.
-- Root launchers `run_analyser.py`, `run_bot.py` for non-technical users. Project venv: `.venv/` (`.venv/bin/python`).
+- `technical/` — all Python; run modules from inside it as `python -m <pkg>`. Packages: `data/` (provider interface + yfinance + Parquet cache), `analytics/`, `analyser/` (static market report), `dashboard/` (live one-screen Dash app), `news/`, `options/`, `bot/` (local paper bot), `cipla/` (Cipla NSE report + data-only Angel One client; settings in `cipla/settings.py`), `cipla_dashboard/` (live Cipla desk, port 8051), `bigmoney/` (NSE end-of-day Big Money Tracker, port 8052), `utils/`, `tests/`. `config.py` holds settings.
+- Root launchers `run_analyser.py`, `run_bot.py`, `run_dashboard.py`, `run_cipla.py`, `run_cipla_dashboard.py`, `run_bigmoney.py` for non-technical users. Project venv: `.venv/` (`.venv/bin/python`).
 - API keys: only in root `api_keys.txt` (gitignored; template `api_keys.example.txt`), read by `technical/config.py`.
 
 ## Rules
-- NO REAL MONEY: the bot uses `SimulatedBroker` only; never add a broker SDK to `technical/bot/`. Alpaca, if ever used, is paper-only (URL is a constant; keys must start with `PK`).
+- NO REAL MONEY: the bot uses `SimulatedBroker` only; never add a broker SDK to `technical/bot/`. Angel One (a real-money broker) is used only through `cipla/angel_client.py`, which allowlists data endpoints; never add order endpoints (a test scans for them). Alpaca, if ever used, is paper-only (URL is a constant; keys must start with `PK`).
 - Never fabricate prices or news. Compare every strategy to buy-and-hold NVDA/QQQ after costs, out of sample.
 - Python 3.11+, small files (~200 lines), type hints, docstrings explain the finance, `__main__` demos, UTC timestamps.
 - The repo is public: no personal names, countries, locations, or personal emails in files or commits (commit email is the GitHub no-reply address).

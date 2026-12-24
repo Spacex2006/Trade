@@ -1,6 +1,12 @@
-# Quantitative Finance Study Notes (NVDA Ecosystem)
+# Quantitative Finance Study Notes
 
-Short, hands-on study notes for a small group learning quantitative finance around **NVIDIA (NVDA)** and its ecosystem:
+Short, hands-on study notes for a small group learning quantitative finance in three tracks:
+
+1. **NVDA (notes 01–09):** the core toolkit, taught on NVIDIA and its ecosystem (listed below).
+2. **Cipla on the NSE (note 10):** the same tools on a second market, with Indian conventions and pharma drivers.
+3. **The whole Indian market (note 11):** volume, delivery % and bulk/block deals, as shown in the Big Money Tracker.
+
+The NVDA universe:
 
 - **Semiconductors & supply chain:** NVDA, TSM, ASML, AVGO, AMD, MU
 - **Hyperscale customers:** MSFT, AMZN, GOOGL, META
@@ -21,6 +27,8 @@ Short, hands-on study notes for a small group learning quantitative finance arou
 | 07 | [07-backtesting-and-risk.md](07-backtesting-and-risk.md) | Biases, overfitting, walk-forward splits, costs, Sharpe/Sortino, benchmarks | `technical/backtest/` (planned) |
 | 08 | [08-trading-bots-explained.md](08-trading-bots-explained.md) | Bot pipeline, sizing, daily loss limits, kill switch, local simulated account | `technical/bot/` |
 | 09 | [09-replay-and-prediction.md](09-replay-and-prediction.md) | Hindsight bias, base rates, hit rate vs calibration, Brier score, small samples | `technical/dashboard/replay_logic.py` |
+| 10 | [10-indian-market-cipla.md](10-indian-market-cipla.md) | A second market: NSE hours, rupees, Nifty benchmarks, pharma catalysts, relative strength | `technical/cipla/`, `technical/cipla_dashboard/` |
+| 11 | [11-volume-delivery-big-deals.md](11-volume-delivery-big-deals.md) | Volume vs normal, delivery %, bulk and block deals, sector flows, breadth, corporate actions | `technical/bigmoney/` |
 
 ## How to Use These Notes as a Group
 
@@ -36,5 +44,5 @@ Work through the notes in numerical order—each note builds directly on the pre
 
 - Prices at bar $t$: $P_t$ (close), $O_t, H_t, L_t, C_t$ (OHLC), volume $V_t$.
 - Simple return: $R_t$; continuously compounded (log) return: $r_t$.
-- All timestamps in code are stored in **UTC** and converted to **ET** only when checking market-session boundaries or displaying charts.
+- All timestamps in code are stored in **UTC** and converted to market time (**ET** for US stocks, **IST** for NSE) only when checking session boundaries or displaying charts.
 - Planned paths marked *(planned)* are part of the roadmap and may not exist in `technical/` yet.

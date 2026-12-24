@@ -32,3 +32,18 @@ ALPACA_SECRET_KEY=
 # Name from this list: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 # Example: Europe/Berlin   (leave empty to use your computer's time zone)
 LOCAL_TIMEZONE=
+
+# --- Angel One SmartAPI: live NSE prices for the Cipla tracker (optional) ---
+# Used ONLY to READ prices (login, candles, quotes, logout). The code has
+# no order functions at all, and the paper bot never touches it.
+# Angel One is a REAL-money broker with no paper mode: an account with no
+# money in it is safest. Create an app at https://smartapi.angelbroking.com
+# (type "Trading" or "Market Feeds") to get the API key.
+#   ANGEL_CLIENT_CODE  your Angel One client ID
+#   ANGEL_MPIN         your 4-digit login MPIN
+#   ANGEL_TOTP_SECRET  the text code shown when you enable TOTP (the secret,
+#                      not the 6-digit number; the code makes those itself)
+ANGEL_API_KEY=
+ANGEL_CLIENT_CODE=
+ANGEL_MPIN=
+ANGEL_TOTP_SECRET=
