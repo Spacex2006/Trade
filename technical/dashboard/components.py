@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 import pandas as pd
@@ -110,7 +110,7 @@ def _fmt_num(val: Any, fmt: str, fallback: str = "—") -> str:
         return fallback
 
 
-def news_list(df: pd.DataFrame, focus: str | None = None) -> html.Div:
+def news_list(df: pd.DataFrame, focus: str | None = None, focus_name: str | None = None) -> html.Div:
     """Headline list; with ``focus`` only stories tagged with that ticker.
 
     The dot is VADER sentiment (a word-list score, often wrong on finance
@@ -118,10 +118,18 @@ def news_list(df: pd.DataFrame, focus: str | None = None) -> html.Div:
     """
     if df is None or df.empty:
         return html.Div("News feed unavailable", style={"color": th.TEXT_2, "padding": "12px"})
+    total, name = len(df), focus_name or focus
     if focus:
         df = df[df["related"].apply(lambda rel: focus in (rel or []))]
         if df.empty:
-            return html.Div(f"No recent headlines tagged {focus}.", style={"color": th.TEXT_2, "padding": "12px"})
+            return html.Div(f"None of the latest {total} headlines mention {name}. Switch to 'All stocks'.",
+                            style={"color": th.TEXT_2, "padding": "12px"})
+    count = (f"{len(df)} of the latest {total} headlines mention {name}" if focus
+             else f"Latest {total} headlines across all tracked stocks")
+    header = html.Div([count, html.Br(), html.Span(
+        "Dot = tone of the words (green positive, red negative, grey neutral), not whether the news is good "
+        "for the stock. Hover it for the score.", style={"color": th.TEXT_3})],
+        style={"fontSize": "11px", "color": th.TEXT_2, "padding": "2px 2px 8px 2px"})
     dot_cols = {"positive": th.UP, "negative": th.DOWN}
     items: list[html.Div] = []
     for r in df.itertuples(index=False):
@@ -132,13 +140,13 @@ def news_list(df: pd.DataFrame, focus: str | None = None) -> html.Div:
         items.append(html.Div([
             html.A(r.title, href=r.url or "#", target="_blank", rel="noopener noreferrer"),
             html.Div([
-                html.Span("●", title=f"VADER {r.sentiment:+.2f} ({r.sentiment_label})",
+                html.Span("●", title=f"Word tone {r.sentiment:+.2f} ({r.sentiment_label})",
                           style={"color": dot_cols.get(r.sentiment_label, th.TEXT_3), "marginRight": "6px", "fontSize": "9px"}),
                 html.Span(loc_ts, title=et_ts, style={"color": th.TEXT_3, "marginRight": "6px"}),
                 html.Span(r.publisher, style={"color": th.TEXT_2, "marginRight": "8px"}), *chips, *tags,
             ], style={"marginTop": "5px", "display": "flex", "flexWrap": "wrap", "alignItems": "center", "gap": "2px", "fontSize": "11px"}),
         ], className="news-item"))
-    return html.Div(items)
+    return html.Div([header, *items])
 
 
 def greeks_table(df: pd.DataFrame, atm_strike: float | None = None) -> html.Div:

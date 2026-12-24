@@ -111,7 +111,7 @@ def build_layout() -> html.Div:
         html.Div([html.Div(["VIX · market fear gauge", learn_link("02-returns-and-volatility")], className="panel-title"),
                   dcc.Graph(id="vix-chart", config=th.STATIC_CONFIG)], className="panel"),
         html.Div([
-            html.Div(["News", dcc.RadioItems(id="news-scope", options=[{"label": "All", "value": "all"}, {"label": "Symbol", "value": "symbol"}],
+            html.Div(["News", dcc.RadioItems(id="news-scope", options=[{"label": "All stocks", "value": "all"}, {"label": "NVDA only", "value": "symbol"}],
                                              value="all", className="seg", inline=True, **KEEP)], className="panel-title"),
             html.Div(id="news-feed", style={"maxHeight": "calc(100vh - 360px)", "minHeight": "420px", "overflowY": "auto"}),
         ], className="panel"),

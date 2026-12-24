@@ -39,7 +39,10 @@ FEED_COLUMNS: tuple[str, ...] = (
 _PUNCT_RE = re.compile(r"[^a-z0-9\s]")
 _SPACE_RE = re.compile(r"\s+")
 _TICKER_PATTERNS: dict[str, re.Pattern[str]] = {
-    t: re.compile(rf"\b{re.escape(t.lstrip('^'))}\b", re.IGNORECASE)
+    t: re.compile(
+        r"\b(?:" + "|".join(re.escape(n) for n in [t.lstrip("^")] + config.NEWS_ALIASES.get(t, [])) + r")\b",
+        re.IGNORECASE,
+    )
     for t in config.UNIVERSE
 }
 
@@ -51,7 +54,7 @@ def _normalise_title(title: str) -> str:
 
 
 def _related_tickers(title: str, origin_ticker: str) -> list[str]:
-    """Return sorted universe tickers mentioned in ``title`` plus origin."""
+    """Universe tickers whose symbol or company name appears in ``title``, plus origin."""
     found = {origin_ticker} if origin_ticker else set()
     for sym, pattern in _TICKER_PATTERNS.items():
         if pattern.search(title):

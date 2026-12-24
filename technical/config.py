@@ -88,6 +88,17 @@ TICKER_ROLES: dict[str, str] = {
     "^VIX": "risk gauge: implied 30-day S&P 500 volatility",
 }
 
+# Names headlines use instead of tickers ("Nvidia", not "NVDA"). The news
+# feed tags a headline with every ticker whose symbol OR alias it mentions,
+# which is what the dashboard's "<symbol> only" news filter relies on.
+NEWS_ALIASES: dict[str, list[str]] = {
+    "NVDA": ["nvidia"], "TSM": ["tsmc", "taiwan semiconductor"], "ASML": ["asml"],
+    "AVGO": ["broadcom"], "AMD": ["amd", "advanced micro devices"], "MU": ["micron"],
+    "MSFT": ["microsoft", "azure"], "AMZN": ["amazon", "aws"],
+    "GOOGL": ["alphabet", "google", "waymo"], "META": ["meta platforms", "facebook", "zuckerberg"],
+    "QQQ": ["nasdaq-100", "nasdaq 100"], "SPY": ["s&p 500"], "^VIX": ["vix"],
+}
+
 # News / catalyst categories tagged in Phase 4. Lower-case keyword phrases;
 # a headline can match several categories. Simple and transparent on purpose:
 # we will measure how often these tags are wrong before trusting them.

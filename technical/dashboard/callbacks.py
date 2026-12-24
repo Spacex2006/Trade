@@ -119,6 +119,11 @@ def register_callbacks(app: dash.Dash) -> None:
             log.exception("Price chart failed")
             return empty_figure(f"data unavailable: {exc}", 520)
 
+    @app.callback(Output("news-scope", "options"), Input("symbol", "value"))
+    def label_news_scope(symbol):
+        """Name the selected stock on the filter button, so 'only' is unambiguous."""
+        return [{"label": "All stocks", "value": "all"}, {"label": f"{symbol} only", "value": "symbol"}]
+
     @app.callback(Output("news-feed", "children"), Input("news-interval", "n_intervals"), Input("news-scope", "value"), Input("symbol", "value"))
     def update_news(_n, scope, symbol):
         try:
